@@ -1,123 +1,106 @@
 import './style.css';
-import { paperAudio } from './audio/paperAudio';
-import { mountJourneySection } from './components/JourneySection';
-import { mountProcessBoardSection } from './components/ProcessBoardSection';
-import { mountWorkshopSection } from './components/WorkshopSection';
-import { mountCollectionSection } from './components/CollectionSection';
+import { renderHomeView, type RouteId } from './views/HomeView';
+import { renderMapView } from './views/MapView';
+import { renderRawView } from './views/RawView';
+import { renderTechView } from './views/TechView';
+import { renderExhibitsView } from './views/ExhibitsView';
 import { mountTodaySection } from './components/TodaySection';
 
-function bootMuseum(): void {
+const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
+  { id: 'home', label: 'О проекте' },
+  { id: 'map', label: 'Карта' },
+  { id: 'raw', label: 'Сырьё' },
+  { id: 'tech', label: 'Технологии' },
+  { id: 'exhibits', label: 'Экспонаты' },
+  { id: 'keepsake', label: 'Памятный лист' },
+];
+
+function getInitialRoute(): RouteId {
+  const hash = window.location.hash.replace('#', '') as RouteId;
+  if (NAV_ITEMS.some((i) => i.id === hash)) return hash;
+  return 'home';
+}
+
+function bootFigmaMuseum(): void {
   const app = document.querySelector<HTMLDivElement>('#app');
   if (!app) return;
 
   app.innerHTML = `
-    <div class="museum-shell-full">
-      <header class="museum-topbar-sticky">
-        <div class="museum-topbar-inner">
-          <a class="museum-brand" href="#top">Музей книги и бумаги</a>
-          <nav class="museum-nav" aria-label="Разделы экспозиции">
-            <a class="nav-slip is-active" href="#section-journey" data-nav="journey">Карта</a>
-            <a class="nav-slip" href="#section-process" data-nav="process">Сырьё и процесс</a>
-            <a class="nav-slip" href="#section-workshop" data-nav="workshop">Технологии</a>
-            <a class="nav-slip" href="#section-collection" data-nav="collection">Экспонаты</a>
-            <a class="nav-slip" href="#section-today" data-nav="today">Памятный лист</a>
-            <button type="button" class="audio-toggle" data-audio-toggle>
-              Звук: Выкл.
-            </button>
+    <div class="figma-shell">
+      <div class="figma-paper-bg" style="background-image: url('./assets/figma/paper-bg.png');" aria-hidden="true"></div>
+
+      <header class="figma-header">
+        <div class="figma-header-inner">
+          <button type="button" class="figma-brand" data-route="home">
+            <img class="figma-brand-icon" src="./assets/figma/logo-book.svg" alt="" width="34" height="33" />
+            <span class="figma-brand-text">
+              <span class="figma-brand-title">МУЗЕЙ КНИГИ И БУМАГИ</span>
+              <span class="figma-brand-sub">ПУТЬ БУМАГИ / Интерактивное исследование</span>
+            </span>
+          </button>
+
+          <nav class="figma-nav" aria-label="Навигация по экспозиции">
+            ${NAV_ITEMS.map(
+              (item) => `
+                <button type="button" class="figma-nav-btn" data-route="${item.id}">
+                  ${item.label}
+                </button>
+              `
+            ).join('')}
           </nav>
         </div>
       </header>
 
-      <div class="museum-page" id="top">
-        <section class="paper-sheet deckle-edge hero-manifesto">
-          <span class="pin-brass pin-tl" aria-hidden="true"></span>
-          <span class="pin-brass pin-tr" aria-hidden="true"></span>
-          <span class="pin-brass pin-bl" aria-hidden="true"></span>
-          <span class="pin-brass pin-br" aria-hidden="true"></span>
-          <span class="hero-kicker">Интерактивный цифровой музей · 2026</span>
-          <h1>Искусство изготовления бумаги</h1>
-          <p class="hero-lead">
-            «Путь бумаги» соединяет древнекитайское ремесло, маршруты распространения листа по Евразии и России, подлинные музейные памятники и памятный лист выставки.
-          </p>
-          <div class="hero-actions">
-            <a class="btn-paper btn-primary" href="#section-journey">Начать маршрут →</a>
-            <a class="btn-paper btn-secondary" href="#section-workshop">Сразу к технологиям</a>
-          </div>
-          <nav class="hero-sections-bar" aria-label="Пять разделов музея">
-            <a class="hero-section-pill" href="#section-journey">01 · Карта</a>
-            <a class="hero-section-pill" href="#section-process">02 · Сырьё и процесс</a>
-            <a class="hero-section-pill" href="#section-workshop">03 · Технологии</a>
-            <a class="hero-section-pill" href="#section-collection">04 · Экспонаты</a>
-            <a class="hero-section-pill" href="#section-today">05 · Памятный лист</a>
-          </nav>
-        </section>
-
-        <div data-mount-journey></div>
-        <div data-mount-process></div>
-        <div data-mount-workshop></div>
-        <div data-mount-collection></div>
-        <div data-mount-today></div>
-      </div>
+      <main class="figma-main" id="figmaMain"></main>
     </div>
   `;
 
-  mountJourneySection(app.querySelector('[data-mount-journey]')!);
-  const workshopApi = mountWorkshopSection(app.querySelector('[data-mount-workshop]')!);
-  mountCollectionSection(app.querySelector('[data-mount-collection]')!);
+  const main = app.querySelector<HTMLElement>('#figmaMain')!;
 
-  mountProcessBoardSection(app.querySelector('[data-mount-process]')!, (stepNumber) => {
-    workshopApi.gotoStep(stepNumber);
-    document.getElementById('section-workshop')?.scrollIntoView({ behavior: 'smooth' });
-  });
+  function navigate(route: RouteId, updateHash = true): void {
+    if (updateHash && window.location.hash !== `#${route}`) {
+      window.history.pushState(null, '', `#${route}`);
+    }
 
-  mountTodaySection(app.querySelector('[data-mount-today]')!);
+    app!.querySelectorAll<HTMLButtonElement>('.figma-nav-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.route === route);
+    });
 
-  // Audio toggle
-  const audioBtn = app.querySelector<HTMLButtonElement>('[data-audio-toggle]');
-  audioBtn?.addEventListener('click', () => {
-    const on = paperAudio.toggle();
-    audioBtn.textContent = on ? 'Звук: Вкл.' : 'Звук: Выкл.';
-    audioBtn.classList.toggle('is-on', on);
-  });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
-  // Scroll-reveal animation & active nav highlighting
-  const navLinks = app.querySelectorAll<HTMLAnchorElement>('[data-nav]');
-  const sections = ['journey', 'process', 'workshop', 'collection', 'today']
-    .map((key) => ({ key, el: document.getElementById(`section-${key}`) }))
-    .filter((s): s is { key: string; el: HTMLElement } => Boolean(s.el));
-
-  if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-          }
-        }
-      },
-      { threshold: 0.08 }
-    );
-
-    app.querySelectorAll('.reveal-on-scroll').forEach((el) => revealObserver.observe(el));
-
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = entry.target.id.replace('section-', '');
-            navLinks.forEach((link) => {
-              link.classList.toggle('is-active', link.dataset.nav === id);
-            });
-          }
-        }
-      },
-      { rootMargin: '-25% 0px -55% 0px' }
-    );
-
-    sections.forEach((s) => navObserver.observe(s.el));
-  } else {
-    app.querySelectorAll('.reveal-on-scroll').forEach((el) => el.classList.add('is-visible'));
+    switch (route) {
+      case 'home':
+        renderHomeView(main, (target) => navigate(target));
+        break;
+      case 'map':
+        renderMapView(main);
+        break;
+      case 'raw':
+        renderRawView(main);
+        break;
+      case 'tech':
+        renderTechView(main);
+        break;
+      case 'exhibits':
+        renderExhibitsView(main);
+        break;
+      case 'keepsake':
+        main.innerHTML = `<div class="figma-keepsake-host" id="keepsakeHost"></div>`;
+        mountTodaySection(main.querySelector('#keepsakeHost')!);
+        break;
+    }
   }
+
+  app.querySelectorAll<HTMLButtonElement>('[data-route]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.route as RouteId;
+      if (r) navigate(r);
+    });
+  });
+
+  window.addEventListener('hashchange', () => navigate(getInitialRoute(), false));
+
+  navigate(getInitialRoute(), false);
 }
 
-bootMuseum();
+bootFigmaMuseum();
