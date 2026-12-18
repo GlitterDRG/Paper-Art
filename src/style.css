@@ -511,9 +511,10 @@ button {
    ============================================================ */
 .figma-map-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 316px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 310px);
+  gap: 18px;
   align-items: stretch;
+  width: 100%;
 }
 
 .figma-map-stage {
@@ -564,18 +565,21 @@ button {
   display: flex;
   flex-direction: column;
   text-align: left;
-  background: rgba(248, 242, 229, 0.94);
+  background: rgba(248, 242, 229, 0.96);
   padding: 3px 7px;
   border-radius: 4px;
   box-shadow: var(--card-shadow);
-  border: 1px solid transparent;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  border: 1px solid var(--accent-ochre);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .figma-map-pin.is-active .pin-label,
 .figma-map-pin:hover .pin-label {
-  border-color: var(--accent-ochre);
-  transform: translateY(-1px);
+  opacity: 1;
+  transform: translateY(0);
   z-index: 5;
 }
 
@@ -955,9 +959,13 @@ button {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  mix-blend-mode: multiply;
+  z-index: 2;
 }
 
 .tech-watercolor-circle {
+  position: relative;
+  z-index: 1;
   width: 326px;
   height: 326px;
   border-radius: 50%;
