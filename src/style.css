@@ -154,195 +154,6 @@ button {
 }
 
 /* ============================================================
-   01 · HOMEPAGE (HERO COVER + 5 COLLAGES IN 3+2 SINGLE SCREEN)
-   ============================================================ */
-.figma-home {
-  width: 100%;
-}
-
-.figma-hero {
-  position: relative;
-  width: 100%;
-  height: calc(100vh - 81px);
-  min-height: 540px;
-  max-height: 760px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.figma-hero-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.figma-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: #211B14;
-  opacity: 0.52;
-  pointer-events: none;
-}
-
-.figma-hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 24px;
-  transform: translateY(-28px);
-}
-
-.figma-hero-title {
-  font-weight: 400;
-  font-size: clamp(40px, 5.2vw, 70px);
-  line-height: 1.06;
-  color: #FFFDF4;
-  margin-bottom: 18px;
-}
-
-.figma-hero-sub {
-  font-size: clamp(16px, 1.8vw, 23px);
-  line-height: 1.25;
-  color: #FFFDF4;
-}
-
-.figma-hero-chevron {
-  position: absolute;
-  left: 50%;
-  bottom: 48px;
-  transform: translateX(-50%);
-  z-index: 3;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 16px;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-  opacity: 0.9;
-}
-
-.figma-hero-chevron:hover {
-  transform: translateX(-50%) translateY(5px);
-  opacity: 1;
-}
-
-/* Smooth cover-to-paper transition matching Figma 46:502 */
-.figma-sections-area {
-  position: relative;
-  width: 100%;
-  padding-bottom: 56px;
-}
-
-.figma-transition-strip {
-  position: relative;
-  width: 100%;
-  height: 220px;
-  overflow: hidden;
-  margin-top: -1px;
-  pointer-events: none;
-}
-
-.figma-transition-img {
-  width: 100%;
-  height: 520px;
-  object-fit: cover;
-  transform: scaleY(-1);
-  display: block;
-}
-
-.figma-transition-scrim {
-  position: absolute;
-  inset: 0;
-  background: #211B14;
-  opacity: 0.52;
-}
-
-.figma-transition-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(119, 112, 86, 0.0) 0%,
-    rgba(186, 176, 151, 0.35) 28%,
-    rgba(235, 229, 217, 0.85) 68%,
-    #F6F1E7 100%
-  );
-}
-
-.figma-sections-inner {
-  max-width: 1344px;
-  margin: -56px auto 0;
-  padding: 0 49px;
-  position: relative;
-  z-index: 2;
-}
-
-.figma-page-h2 {
-  font-weight: 400;
-  font-size: clamp(32px, 3.5vw, 46px);
-  line-height: 1.11;
-  color: var(--ink-primary);
-  margin-bottom: 36px;
-}
-
-.figma-collages-row {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  margin-bottom: 28px;
-}
-
-.figma-collages-row-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.figma-collages-row-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 410px));
-  justify-content: center;
-  gap: 48px;
-  margin-bottom: 0;
-}
-
-.figma-collage-card {
-  position: relative;
-  display: block;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.24s ease;
-}
-
-.figma-collage-card:hover {
-  transform: translateY(-4px);
-}
-
-.figma-collage-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.figma-collage-card .collage-hover {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.24s ease;
-}
-
-.figma-collage-card:hover .collage-hover {
-  opacity: 1;
-}
-
-/* ============================================================
    SHARED INNER SCREEN SHELL (MAX 1344px)
    ============================================================ */
 .figma-screen {
@@ -1666,8 +1477,7 @@ button {
 @media (max-width: 1080px) {
   .figma-header-inner,
   .figma-screen,
-  .keepsake-section,
-  .figma-sections-inner {
+  .keepsake-section {
     padding-left: 24px;
     padding-right: 24px;
   }
@@ -1681,9 +1491,6 @@ button {
     grid-template-columns: 1fr;
   }
   .figma-exhibits-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .figma-collages-row-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1702,8 +1509,6 @@ button {
     flex-wrap: wrap;
     gap: 8px 16px;
   }
-  .figma-collages-row-3,
-  .figma-collages-row-2,
   .figma-exhibits-grid,
   .sources-grid,
   .raw-info-cols {

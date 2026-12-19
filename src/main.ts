@@ -66,6 +66,10 @@ function bootFigmaMuseum(): void {
       btn.classList.toggle('is-active', btn.dataset.route === route);
     });
 
+    const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
+    if (route !== 'home' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
+
+    app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {
@@ -98,6 +102,12 @@ function bootFigmaMuseum(): void {
     });
   });
 
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight' && !event.altKey && !event.ctrlKey && !event.metaKey && getInitialRoute() === 'home') {
+      event.preventDefault();
+      navigate('map');
+    }
+  });
   window.addEventListener('hashchange', () => navigate(getInitialRoute(), false));
 
   navigate(getInitialRoute(), false);
