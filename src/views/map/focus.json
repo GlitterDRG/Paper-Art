@@ -1,0 +1,71 @@
+{
+  "54:349": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/5f7f2e622c327c89.svg\" alt=\"\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:7.4404762cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:79.555315cqw;width:1.8438178cqw;height:1.8438178cqw;top:25.433839cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:79.175705cqw;border-radius:0.43383948cqw;top:27.331887cqw;width:12.255965cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:8.0357143cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">105 г. Лоян</p>"
+  },
+  "54:409": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/b2f654101b28579c.svg\" alt=\"\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:17.931548cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:52.223427cqw;width:1.8438178cqw;height:1.8438178cqw;top:23.373102cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:54.338395cqw;border-radius:0.43383948cqw;top:22.559653cqw;width:14.642082cqw\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:10.491071cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:18.489583cqw;font-style:normal;color:#1f1b16;font-size:0.9672619cqw;text-align:center;top:0.9672619cqw;width:10.491071cqw;translate:-50% 0\">751 г. Самарканд</p>"
+  },
+  "54:462": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/99f76006f0a0b25d.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:20.982143cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:28.422619cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:39.533623cqw;width:1.8438178cqw;height:1.8438178cqw;top:28.145336cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:41.43167cqw;border-radius:0.43383948cqw;top:27.440347cqw;width:14.533623cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:29.017857cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">793 г. Багдад</p>"
+  },
+  "54:523": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/9ff2a1f868da020e.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:31.473214cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:38.91369cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:12.635575cqw;width:1.8438178cqw;height:1.8438178cqw;top:24.566161cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:12.472885cqw;border-radius:0.43383948cqw;top:26.898048cqw;width:15.292842cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:39.508929cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">XII в. Хатива</p>"
+  },
+  "54:584": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/2d761feb062fe025.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:41.964286cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:49.404762cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:20.661605cqw;width:1.8438178cqw;height:1.8438178cqw;top:19.577007cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:22.451193cqw;border-radius:0.43383948cqw;top:18.872017cqw;width:16.4859cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:50cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">1276 г. Фабриано</p>"
+  },
+  "54:645": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6ee3f29ff143ba1f.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:52.455357cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:59.895833cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:23.915401cqw;width:1.8438178cqw;height:1.8438178cqw;top:15.672451cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:60.491071cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">1450 г. Майнц</p>"
+  },
+  "54:706": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/2c145bc5bd34524a.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:62.946429cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:70.386905cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:35.737527cqw;width:1.8438178cqw;height:1.8438178cqw;top:12.527115cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:37.635575cqw;border-radius:0.43383948cqw;top:12.255965cqw;width:15.401302cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:70.982143cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">XVI в. Москва</p>"
+  },
+  "54:767": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/4d736152c6b00456.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:73.4375cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:80.877976cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:31.073753cqw;width:1.8438178cqw;height:1.8438178cqw;top:8.6225597cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "outline": "<div style=\"position:absolute;border-width:0.10845987cqw;border-color:#2f5669;border-style:solid;height:3.4707158cqw;left:32.9718cqw;border-radius:0.43383948cqw;top:7.3752711cqw;width:15.292842cqw\">\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:81.473214cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">1716 г. Санкт-Петербург</p>"
+  },
+  "54:828": {
+    "shade": "<div style=\"position:absolute;height:45.986985cqw;left:0cqw;top:0cqw;width:100cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/0312cdb439f6966d.svg\" alt=\"\">\n</div>",
+    "progress": "<div style=\"position:absolute;background-color:#9c6631;height:0.14880952cqw;left:8.0357143cqw;top:3.125cqw;width:83.928571cqw\">\n</div>",
+    "tick": "<div style=\"position:absolute;left:91.369048cqw;width:1.1904762cqw;height:1.1904762cqw;top:2.6041667cqw\">\n<img style=\"position:absolute;display:block;inset:0;max-width:none;width:100%;height:100%\" src=\"./assets/map/6161272930bf2492.svg\" alt=\"\">\n</div>",
+    "marker": "<div style=\"position:absolute;left:34.002169cqw;width:1.8438178cqw;height:1.8438178cqw;top:15.130152cqw\">\n<div style=\"position:absolute;inset:-5.88% -29.41% -29.41% -5.88%\">\n<img style=\"display:block;max-width:none;width:100%;height:100%\" src=\"./assets/map/b7ba5c64514e1e2c.svg\" alt=\"\">\n</div>\n</div>",
+    "caption": "<p style=\"overflow-wrap:break-word;position:absolute;line-height:1.11;left:91.964286cqw;font-style:normal;color:#1f1b16;font-size:0.81845238cqw;text-align:center;top:1.0416667cqw;width:11.607143cqw;translate:-50% 0\">XVIII в. Полотняный Завод</p>"
+  }
+}

@@ -67,9 +67,10 @@ function bootFigmaMuseum(): void {
     });
 
     const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
-    if (route !== 'home' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
+    if (route !== 'home' && route !== 'map' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
 
     app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
+    app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {
@@ -103,6 +104,11 @@ function bootFigmaMuseum(): void {
   });
 
   window.addEventListener('keydown', (event) => {
+    if (getInitialRoute() === 'map' && !event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      navigate(event.key === 'ArrowLeft' ? 'home' : 'tech');
+      return;
+    }
     if (event.key === 'ArrowRight' && !event.altKey && !event.ctrlKey && !event.metaKey && getInitialRoute() === 'home') {
       event.preventDefault();
       navigate('map');
