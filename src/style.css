@@ -151,20 +151,43 @@ button {
   background: var(--accent-ochre);
 }
 
+.figma-next {
+  position:absolute;top:calc(100% + max(4px,5 * var(--u)));
+  right:calc(55 * var(--u));
+  display:flex;align-items:center;justify-content:center;width:max-content;
+  min-height:max(32px,calc(34 * var(--u)));padding:0 max(11px,calc(14 * var(--u)));
+  border:1px solid #a385633f;border-radius:8px;background:#f8f2e6;color:var(--ink-primary);
+  font-size:max(12px,calc(14 * var(--u)));line-height:1.2;text-decoration:none;white-space:nowrap;
+}
+.figma-next[hidden],.figma-next-compact {display:none;}
+.figma-next:hover {background:#eee3cf;}
+.figma-next:focus-visible {outline:2px solid var(--accent-ochre);outline-offset:2px;}
+.figma-shell.is-route-sliding {overflow-x:clip;}
+
 .figma-main {
   position: relative;
   z-index: 1;
   flex: 1 0 auto;
 }
+.figma-main h1[tabindex='-1']:focus {outline:none;}
 
 @media (max-width: 800px) {
-  .figma-main :is(.home-directory h2,.route-heading h1,.raw-title,.tech-title,.ex-title,.keepsake-header h1) {
+  .figma-next {top:8px;right:16px;min-height:32px;font-size:14px;}
+  .figma-main :is(.route-heading h1,.raw-title,.tech-title,.ex-title,.keepsake-header h1) {
     font-size:clamp(29px,9vw,36px)!important;
   }
 }
 @media (max-width: 490px) {
   /* Long section titles can wrap without moving the subtitle on narrow screens. */
   .figma-main :is(.route-heading h1,.raw-title,.tech-title,.ex-title,.keepsake-header h1) {min-height:2lh;}
+  .figma-next {top:auto;bottom:4px;}
+}
+@media (max-width: 375px) {
+  .figma-next > :first-child {display:none;}
+  .figma-next-compact {display:inline;}
+}
+@media (max-width:800px) and (max-height:520px) {
+  .figma-next {top:calc(100% + 3px);bottom:auto;}
 }
 
 /* ============================================================

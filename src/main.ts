@@ -48,6 +48,7 @@ function bootFigmaMuseum(): void {
             ).join('')}
           </nav>
         </div>
+        <a class="figma-next" hidden><span></span><span class="figma-next-compact" aria-hidden="true"></span></a>
       </header>
 
       <main class="figma-main" id="figmaMain"></main>
@@ -55,35 +56,41 @@ function bootFigmaMuseum(): void {
   `;
 
   const main = app.querySelector<HTMLElement>('#figmaMain')!;
+  const shell = app.querySelector<HTMLElement>('.figma-shell')!;
+  const nextLink = app.querySelector<HTMLAnchorElement>('.figma-next')!;
+  const [nextLabel, nextCompactLabel] = nextLink.querySelectorAll('span');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let disposeTech: (() => void) | undefined;
+  let activeRoute: RouteId | undefined;
+  let pageSlide: Animation | undefined;
   let routeVersion = 0;
   let exhibitCode = '';
 
-  function navigate(route: RouteId, updateHash = true): void {
-    const version = ++routeVersion;
+  function show(
+    route: RouteId,
+    code: string,
+    focusHeading: boolean,
+    renderTech?: typeof import('./views/TechView').renderTechView,
+  ): void {
+    const previousRoute = activeRoute;
+    activeRoute = route;
+    pageSlide?.cancel();
+    pageSlide = undefined;
+    shell.classList.remove('is-route-sliding');
     disposeTech?.();
     disposeTech = undefined;
-    if (updateHash && window.location.hash !== `#${route}`) {
-      window.history.pushState(null, '', `#${route}`);
-    }
 
     app!.querySelectorAll<HTMLButtonElement>('.figma-nav-btn').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.route === route);
     });
-
-    app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
-    app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
-    app!.querySelector('.figma-shell')!.classList.toggle('is-raw', route === 'raw');
-    app!.querySelector('.figma-shell')!.classList.toggle('is-tech', route === 'tech');
-    app!.querySelector('.figma-shell')!.classList.toggle('is-exhibits', route === 'exhibits');
-    app!.querySelector('.figma-shell')!.classList.toggle('is-keepsake', route === 'keepsake');
-    if (route !== 'exhibits') app!.querySelector('.figma-shell')!.classList.remove('is-exhibit-stand');
+    for (const { id } of NAV_ITEMS) shell.classList.toggle(`is-${id}`, route === id);
+    if (route !== 'exhibits') shell.classList.remove('is-exhibit-stand');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {
       case 'home':
-        renderHomeView(main, (target) => navigate(target));
+        renderHomeView(main);
         break;
       case 'map':
         renderMapView(main);
@@ -92,22 +99,18 @@ function bootFigmaMuseum(): void {
         renderRawView(main);
         break;
       case 'tech':
-        main.replaceChildren();
-        void import('./views/TechView').then(({ renderTechView }) => {
-          if (version === routeVersion) disposeTech = renderTechView(main);
-        }).catch(error => {
-          if (version !== routeVersion) return;
-          console.error(error);
+        if (renderTech) disposeTech = renderTech(main);
+        else {
           const retry = document.createElement('button');
           retry.textContent = 'Повторить загрузку';
           retry.onclick = () => navigate('tech', false);
           main.replaceChildren(retry);
-        });
+        }
         break;
       case 'exhibits':
         {
           const previous = exhibitCode;
-          exhibitCode = window.location.hash.split('/')[1] ?? '';
+          exhibitCode = code;
           renderExhibitsView(main, exhibitCode, previous);
         }
         break;
@@ -116,6 +119,59 @@ function bootFigmaMuseum(): void {
         mountTodaySection(main.querySelector('#keepsakeHost')!);
         break;
     }
+
+    const index = NAV_ITEMS.findIndex(item => item.id === route);
+    const next = NAV_ITEMS[index + 1];
+    nextLink.hidden = route === 'home';
+    nextLink.dataset.tourRoute = next?.id ?? 'home';
+    nextLink.href = `#${nextLink.dataset.tourRoute}`;
+    nextLabel.textContent = next ? `${next.label} →` : 'К началу';
+    nextCompactLabel.textContent = next ? 'Далее →' : 'К началу';
+    nextLink.setAttribute('aria-label', next ? `Далее · ${next.label}` : 'К началу');
+
+    if (focusHeading) {
+      const heading = main.querySelector('h1');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    if (previousRoute && previousRoute !== route && !reduceMotion.matches) {
+      const direction = index > NAV_ITEMS.findIndex(item => item.id === previousRoute) ? 1 : -1;
+      const distance = Math.min(window.innerWidth * .18, 180) * direction;
+      shell.classList.add('is-route-sliding');
+      const slide = main.animate([
+        { transform: `translateX(${distance}px)`, opacity: .36 },
+        { transform: 'translateX(0)', opacity: 1 },
+      ], { duration: 340, easing: 'cubic-bezier(.22,.72,.28,1)' });
+      pageSlide = slide;
+      slide.addEventListener('finish', () => {
+        if (pageSlide !== slide) return;
+        shell.classList.remove('is-route-sliding');
+        pageSlide = undefined;
+      }, { once: true });
+    }
+  }
+
+  function navigate(route: RouteId, updateHash = true, focusHeading = false): void {
+    const version = ++routeVersion;
+    if (updateHash && window.location.hash !== `#${route}`) {
+      window.history.pushState(null, '', `#${route}`);
+    }
+    if (route !== 'tech') {
+      const code = route === 'exhibits' ? window.location.hash.split('/')[1] ?? '' : '';
+      show(route, code, focusHeading);
+      return;
+    }
+    // Keep the current page visible until the lazy-loaded destination can render.
+    void import('./views/TechView').then(({ renderTechView }) => {
+      if (version === routeVersion) show(route, '', focusHeading, renderTechView);
+    }).catch(error => {
+      if (version !== routeVersion) return;
+      console.error(error);
+      show(route, '', focusHeading);
+    });
   }
 
   app.querySelectorAll<HTMLButtonElement>('[data-route]').forEach((btn) => {
@@ -123,6 +179,13 @@ function bootFigmaMuseum(): void {
       const r = btn.dataset.route as RouteId;
       if (r) navigate(r);
     });
+  });
+
+  app.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-tour-route]');
+    if (!link || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    navigate(link.dataset.tourRoute as RouteId, true, event.detail === 0);
   });
 
   window.addEventListener('keydown', (event) => {
