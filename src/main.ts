@@ -67,10 +67,11 @@ function bootFigmaMuseum(): void {
     });
 
     const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
-    if (route !== 'home' && route !== 'map' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
+    if (route !== 'home' && route !== 'map' && route !== 'raw' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
 
     app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
     app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
+    app!.querySelector('.figma-shell')!.classList.toggle('is-raw', route === 'raw');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {

@@ -1,226 +1,225 @@
-import { RAW_MATERIALS, type RawMaterial } from '../data/figmaData';
+import heading from './raw/heading.html?raw';
+import bamboo from './raw/bamboo.html?raw';
+import hemp from './raw/hemp.html?raw';
+import mulberry from './raw/mulberry.html?raw';
+import bambooRaised from './raw/bamboo-raised.html?raw';
+import hempRaised from './raw/hemp-raised.html?raw';
+import mulberryRaised from './raw/mulberry-raised.html?raw';
+import './raw/raw.css';
+
+const papers = {
+  bamboo: { name: 'Бамбук', layout: bamboo, raised: bambooRaised, bleed: 2 },
+  hemp: { name: 'Конопля', layout: hemp, raised: hempRaised, bleed: 7 },
+  mulberry: { name: 'Луб бруссонетии', layout: mulberry, raised: mulberryRaised, bleed: 4 },
+};
+type Material = keyof typeof papers;
+type Point = { x: number; y: number };
 
 export function renderRawView(container: HTMLElement): void {
-  let current: RawMaterial = RAW_MATERIALS[0];
-  let isLifted = false;
-
   container.innerHTML = `
-    <div class="figma-screen figma-raw-screen">
-      <div class="figma-screen-head">
-        <h1 class="figma-h1">Сырьё</h1>
-        <p class="figma-subtitle">Растительное сырьё для бумаги: выберите лист слева для пробы тушью и осмотра на просвет</p>
-      </div>
-
-      <div class="figma-raw-grid">
-        <div class="figma-raw-list" role="radiogroup" aria-label="Виды сырья">
-          ${RAW_MATERIALS.map(
-            (m, i) => `
-              <button type="button" class="raw-selector-card ${i === 0 ? 'is-active' : ''}" data-raw="${m.id}">
-                <div class="raw-thumb">
-                  <img src="${m.plateSrc}" alt="${m.name}" />
-                </div>
-                <div class="raw-selector-meta">
-                  <span class="raw-roman">${m.roman}</span>
-                  <strong>${m.name}</strong>
-                  <em>${m.latin}</em>
-                  <p>${m.summary}</p>
-                  <span class="raw-color-chip">
-                    <i style="background:${m.colorHex};"></i>${m.colorLabel}
-                  </span>
-                </div>
-              </button>
-            `
-          ).join('')}
-        </div>
-
-        <div class="figma-raw-workbench">
-          <div class="raw-specimen-stage" id="rawStage">
-            <canvas id="rawInkCanvas" width="680" height="240"></canvas>
-            <div class="raw-specimen-hint" id="rawHint">Проведите кистью для пробы тушью…</div>
-            <div class="raw-specimen-actions">
-              <button type="button" class="figma-outline-btn" id="rawLiftBtn">Поднять</button>
-              <button type="button" class="figma-outline-btn" id="rawClearBtn">Очистить</button>
-            </div>
-          </div>
-
-          <div class="raw-info-card" id="rawInfoCard"></div>
-        </div>
-      </div>
-    </div>
+    <section class="raw-board" aria-label="Сырьё">
+      ${heading}
+      <div class="raw-material"></div>
+      <dialog class="raw-lightbox" aria-label="Осмотр бумаги на просвет">
+        <div class="raw-lightbox-inner"></div>
+        <button type="button" class="raw-lower">Опустить</button>
+      </dialog>
+    </section>
   `;
 
-  const canvas = container.querySelector<HTMLCanvasElement>('#rawInkCanvas')!;
-  const ctx = canvas.getContext('2d')!;
-  const rawStage = container.querySelector<HTMLElement>('#rawStage')!;
-  const rawHint = container.querySelector<HTMLElement>('#rawHint')!;
-  const liftBtn = container.querySelector<HTMLButtonElement>('#rawLiftBtn')!;
-  const clearBtn = container.querySelector<HTMLButtonElement>('#rawClearBtn')!;
-  const infoCard = container.querySelector<HTMLElement>('#rawInfoCard')!;
+  const board = container.querySelector<HTMLElement>('.raw-board')!;
+  const outlet = board.querySelector<HTMLElement>('.raw-material')!;
+  const dialog = board.querySelector<HTMLDialogElement>('dialog')!;
+  const lower = dialog.querySelector<HTMLButtonElement>('.raw-lower')!;
+  const display = dialog.querySelector<HTMLElement>('.raw-lightbox-inner')!;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let material: Material = 'bamboo';
+  let liftButton: HTMLButtonElement;
+  let animation: Animation | undefined;
+  let lowering = false;
 
-  const inkLayer = document.createElement('canvas');
-  inkLayer.width = canvas.width;
-  inkLayer.height = canvas.height;
-  const inkCtx = inkLayer.getContext('2d')!;
+  function renderPaper(key: Material, transition = false) {
+    const paper = papers[key];
+    outlet.innerHTML = paper.layout;
+    const sheet = outlet.querySelector<HTMLElement>('.raw-sheet')!;
+    const inkstone = outlet.querySelector<HTMLButtonElement>('.raw-inkstone')!;
+    liftButton = outlet.querySelector<HTMLButtonElement>('.raw-lift')!;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1272;
+    canvas.height = 456;
+    canvas.className = 'raw-writing';
+    canvas.setAttribute('aria-label', 'Проба тушью');
+    sheet.append(canvas);
+    const ctx = canvas.getContext('2d')!;
+    let dipped = false;
+    let last: Point | null = null;
+    let contact: number | null = null;
 
-  const texImg = new Image();
-  let texReady = false;
-  texImg.onload = () => {
-    texReady = true;
-    drawSheet();
-  };
-  texImg.src = './assets/figma/specimen-paper.jpg';
-
-  function drawSheet(): void {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.save();
-    ctx.fillStyle = current.colorHex;
-    ctx.fillRect(0, 0, w, h);
-
-    if (texReady) {
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.globalAlpha = isLifted ? 0.25 : 0.42;
-      ctx.drawImage(texImg, 0, 0, w, h);
+    function setInk(loaded: boolean) {
+      dipped = loaded;
+      last = null;
+      sheet.classList.toggle('ink-loaded', loaded);
+      inkstone.setAttribute('aria-pressed', String(loaded));
     }
 
-    if (isLifted) {
-      // Backlit luminous glow + visible laid lines & fiber web
-      ctx.globalCompositeOperation = 'screen';
-      const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.55);
-      glow.addColorStop(0, 'rgba(255, 246, 214, 0.85)');
-      glow.addColorStop(1, 'rgba(255, 232, 175, 0.12)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
+    function write(e: PointerEvent) {
+      const r = canvas.getBoundingClientRect();
+      const point = {
+        x: (e.clientX - r.left) * canvas.width / r.width,
+        y: (e.clientY - r.top) * canvas.height / r.height,
+      };
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = e.pointerType === 'pen' && e.pressure ? 2 + 8 * e.pressure : 5;
+      ctx.strokeStyle = '#27231ee8';
+      ctx.shadowColor = '#34302679';
+      ctx.shadowBlur = paper.bleed;
+      ctx.beginPath();
+      ctx.moveTo(last?.x ?? point.x - 0.12, last?.y ?? point.y);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+      last = point;
+    }
 
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = 'rgba(130, 100, 58, 0.16)';
-      ctx.lineWidth = 1;
-      for (let y = 10; y < h; y += 9) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+    inkstone.onclick = () => {
+      setInk(true);
+      if (!reduceMotion.matches) inkstone.animate(
+        [{ filter: 'drop-shadow(0 0 4px #9c6631)' }, { filter: 'none' }],
+        { duration: 320, easing: 'ease-out' },
+      );
+    };
+    canvas.onpointerdown = e => {
+      if (!dipped || !e.isPrimary || e.button !== 0) return;
+      if (e.pointerType !== 'mouse') {
+        contact = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
       }
-      ctx.strokeStyle = 'rgba(130, 100, 58, 0.12)';
-      for (let x = 64; x < w; x += 96) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
+      write(e);
+    };
+    canvas.onpointermove = e => {
+      if (!dipped || !e.isPrimary || (e.pointerType !== 'mouse' && contact !== e.pointerId)) return;
+      const points = e.getCoalescedEvents?.();
+      for (const sample of points?.length ? points : [e]) write(sample);
+    };
+    canvas.onpointerleave = () => { if (contact === null) last = null; };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+      if (contact === e.pointerId) contact = null;
+      last = null;
+    };
+    outlet.querySelector<HTMLButtonElement>('.raw-clear')!.onclick = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setInk(false);
+    };
+
+    const mobile = document.createElement('div');
+    mobile.className = 'raw-mobile-picks';
+    mobile.setAttribute('role', 'group');
+    mobile.setAttribute('aria-label', 'Виды сырья');
+    const plates = [...outlet.querySelectorAll<HTMLImageElement>('.raw-botany')];
+    for (const [i, id] of (Object.keys(papers) as Material[]).entries()) {
+      const pick = document.createElement('button');
+      pick.type = 'button';
+      pick.dataset.material = id;
+      pick.setAttribute('aria-pressed', String(id === key));
+      const plate = document.createElement('img');
+      plate.src = plates[i].getAttribute('src')!;
+      plate.alt = '';
+      pick.append(plate, papers[id].name);
+      mobile.append(pick);
+    }
+    outlet.prepend(mobile);
+
+    for (const button of outlet.querySelectorAll<HTMLButtonElement>('[data-material]')) {
+      button.onclick = () => {
+        const next = button.dataset.material as Material;
+        if (next === material) return;
+        const fromMobile = mobile.contains(button);
+        material = next;
+        renderPaper(next, true);
+        outlet.querySelector<HTMLButtonElement>(
+          (fromMobile ? '.raw-mobile-picks' : '.raw-herbarium') + ' [data-material="' + next + '"]',
+        )?.focus({ preventScroll: true });
+      };
+    }
+    if (transition && !reduceMotion.matches) {
+      for (const element of outlet.querySelectorAll('.raw-sheet, .raw-description, .raw-mobile-info')) {
+        element.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
       }
     }
 
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.drawImage(inkLayer, 0, 0);
-    ctx.restore();
-  }
+    liftButton.onclick = () => {
+      display.innerHTML = paper.raised;
+      const liftedPaper = display.querySelector<HTMLElement>('.raised-paper')!;
+      liftedPaper.setAttribute('role', 'img');
+      liftedPaper.setAttribute('aria-label', paper.name + ' · на просвет');
+      const liftedInk = document.createElement('canvas');
+      liftedInk.width = canvas.width;
+      liftedInk.height = canvas.height;
+      liftedInk.className = 'raw-writing';
+      liftedInk.getContext('2d')!.drawImage(canvas, 0, 0);
+      liftedPaper.append(liftedInk);
+      dialog.showModal();
+      lower.focus({ preventScroll: true });
 
-  function renderInfo(): void {
-    infoCard.innerHTML = `
-      <div class="raw-info-top">
-        <div>
-          <h3>${current.fullTitle}</h3>
-          <div class="raw-info-latin">${current.latin} · ${current.colorHex.toLowerCase()}</div>
-        </div>
-        <span class="raw-fiber-pill">${current.fiberSpec}</span>
-      </div>
-      <p class="raw-info-desc">${current.description}</p>
-      <div class="raw-info-cols">
-        <div>
-          <div class="card-kicker">ИСТОРИЧЕСКОЕ ПРИМЕНЕНИЕ</div>
-          <p>${current.historyUse}</p>
-        </div>
-        <div>
-          <div class="card-kicker">ХАРАКТЕР ТУШИ И ПРОСВЕТА</div>
-          <p>${current.inkBehavior}</p>
-        </div>
-      </div>
-      <div class="raw-info-credit">${current.plateCredit}</div>
-    `;
-  }
-
-  let drawing = false;
-  let lastPt: { x: number; y: number } | null = null;
-
-  function getPt(e: PointerEvent): { x: number; y: number } {
-    const r = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) / r.width) * canvas.width,
-      y: ((e.clientY - r.top) / r.height) * canvas.height,
+      const from = sheet.getBoundingClientRect();
+      const to = display.getBoundingClientRect();
+      const dx = from.x + from.width / 2 - to.x - to.width / 2;
+      const dy = from.y + from.height / 2 - to.y - to.height / 2;
+      if (!reduceMotion.matches) animation = display.animate(
+        [
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + from.width / to.width + ')', opacity: 0.4 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 240, easing: 'ease-in-out' },
+      );
     };
   }
 
-  function strokeTo(a: { x: number; y: number }, b: { x: number; y: number }): void {
-    inkCtx.save();
-    inkCtx.lineCap = 'round';
-    inkCtx.strokeStyle = 'rgba(31, 27, 22, 0.14)';
-    inkCtx.lineWidth = 4.5 + current.bleedRadius * 2.2;
-    inkCtx.beginPath();
-    inkCtx.moveTo(a.x, a.y);
-    inkCtx.lineTo(b.x, b.y);
-    inkCtx.stroke();
-
-    inkCtx.strokeStyle = 'rgba(26, 22, 18, 0.88)';
-    inkCtx.lineWidth = 4.2;
-    inkCtx.beginPath();
-    inkCtx.moveTo(a.x, a.y);
-    inkCtx.lineTo(b.x, b.y);
-    inkCtx.stroke();
-    inkCtx.restore();
+  function lowerPaper() {
+    if (!dialog.open || lowering) return;
+    animation?.cancel();
+    if (reduceMotion.matches) {
+      dialog.close();
+      return;
+    }
+    lowering = true;
+    animation = display.animate([{opacity:1},{opacity:0}], {duration:160,easing:'ease-in',fill:'forwards'});
+    animation.onfinish = () => dialog.close();
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    drawing = true;
-    rawHint.classList.add('hidden');
-    const pt = getPt(e);
-    lastPt = pt;
-    strokeTo(pt, { x: pt.x + 0.3, y: pt.y + 0.3 });
-    drawSheet();
+  // Keep the controls tappable immediately after a touch drawing gesture.
+  // Mouse, keyboard and assistive technology still use the button's native click.
+  let touchPress: { element: HTMLButtonElement; x: number; y: number } | null = null;
+  board.addEventListener('pointerdown', event => {
+    const element = (event.target as Element).closest('button');
+    if (event.pointerType === 'touch' && event.isPrimary && element) {
+      touchPress = { element, x: event.clientX, y: event.clientY };
+    }
   });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drawing || !lastPt) return;
-    const pt = getPt(e);
-    strokeTo(lastPt, pt);
-    lastPt = pt;
-    drawSheet();
+  board.addEventListener('pointercancel', () => { touchPress = null; });
+  board.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !touchPress) return;
+    const { element, x, y } = touchPress;
+    touchPress = null;
+    if (Math.hypot(event.clientX - x, event.clientY - y) < 12 && element.contains(event.target as Node)) {
+      element.click();
+    }
   });
+  board.addEventListener('click', event => {
+    if (event instanceof PointerEvent && event.pointerType === 'touch' && (event.target as Element).closest('button')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, { capture: true });
 
-  const end = () => {
-    drawing = false;
-    lastPt = null;
-  };
-  canvas.addEventListener('pointerup', end);
-  canvas.addEventListener('pointercancel', end);
-
-  liftBtn.addEventListener('click', () => {
-    isLifted = !isLifted;
-    liftBtn.textContent = isLifted ? 'Опустить' : 'Поднять';
-    rawStage.classList.toggle('is-lifted', isLifted);
-    drawSheet();
+  lower.onclick = lowerPaper;
+  dialog.addEventListener('cancel', event => { event.preventDefault(); lowerPaper(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) lowerPaper(); });
+  dialog.addEventListener('close', () => {
+    animation?.cancel();
+    lowering = false;
+    display.replaceChildren();
+    liftButton.focus({ preventScroll: true });
   });
-
-  clearBtn.addEventListener('click', () => {
-    inkCtx.clearRect(0, 0, inkLayer.width, inkLayer.height);
-    rawHint.classList.remove('hidden');
-    drawSheet();
-  });
-
-  container.querySelectorAll<HTMLButtonElement>('[data-raw]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const found = RAW_MATERIALS.find((m) => m.id === btn.dataset.raw);
-      if (!found) return;
-      current = found;
-      container.querySelectorAll('.raw-selector-card').forEach((c) => {
-        c.classList.toggle('is-active', (c as HTMLElement).dataset.raw === current.id);
-      });
-      renderInfo();
-      drawSheet();
-    });
-  });
-
-  renderInfo();
-  drawSheet();
+  renderPaper(material);
 }
