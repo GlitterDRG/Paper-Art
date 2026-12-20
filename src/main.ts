@@ -15,7 +15,7 @@ const NAV_ITEMS: Array<{ id: RouteId; label: string }> = [
 ];
 
 function getInitialRoute(): RouteId {
-  const hash = window.location.hash.replace('#', '') as RouteId;
+  const hash = window.location.hash.slice(1).split('/')[0] as RouteId;
   if (NAV_ITEMS.some((i) => i.id === hash)) return hash;
   return 'home';
 }
@@ -58,6 +58,7 @@ function bootFigmaMuseum(): void {
 
   let disposeTech: (() => void) | undefined;
   let routeVersion = 0;
+  let exhibitCode = '';
 
   function navigate(route: RouteId, updateHash = true): void {
     const version = ++routeVersion;
@@ -72,12 +73,14 @@ function bootFigmaMuseum(): void {
     });
 
     const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
-    if (route !== 'home' && route !== 'map' && route !== 'raw' && route !== 'tech' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
+    if (route !== 'home' && route !== 'map' && route !== 'raw' && route !== 'tech' && route !== 'exhibits' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
 
     app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
     app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
     app!.querySelector('.figma-shell')!.classList.toggle('is-raw', route === 'raw');
     app!.querySelector('.figma-shell')!.classList.toggle('is-tech', route === 'tech');
+    app!.querySelector('.figma-shell')!.classList.toggle('is-exhibits', route === 'exhibits');
+    if (route !== 'exhibits') app!.querySelector('.figma-shell')!.classList.remove('is-exhibit-stand');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {
@@ -104,7 +107,11 @@ function bootFigmaMuseum(): void {
         });
         break;
       case 'exhibits':
-        renderExhibitsView(main);
+        {
+          const previous = exhibitCode;
+          exhibitCode = window.location.hash.split('/')[1] ?? '';
+          renderExhibitsView(main, exhibitCode, previous);
+        }
         break;
       case 'keepsake':
         main.innerHTML = `<div class="figma-keepsake-host" id="keepsakeHost"></div>`;
@@ -121,6 +128,11 @@ function bootFigmaMuseum(): void {
   });
 
   window.addEventListener('keydown', (event) => {
+    if (window.location.hash === '#exhibits' && !event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      navigate(event.key === 'ArrowLeft' ? 'tech' : 'keepsake');
+      return;
+    }
     if (getInitialRoute() === 'map' && !event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft','ArrowRight'].includes(event.key)) {
       event.preventDefault();
       navigate(event.key === 'ArrowLeft' ? 'home' : 'tech');

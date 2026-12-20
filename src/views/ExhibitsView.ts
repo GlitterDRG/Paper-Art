@@ -1,146 +1,166 @@
-import { EXHIBITS, type ExhibitDetail, type ExhibitItem } from '../data/figmaData';
+import wallMarkup from './exhibits/wall.html?raw';
+import standsMarkup from './exhibits/stands.html?raw';
+import './exhibits/exhibits.css';
 
-export function renderExhibitsView(container: HTMLElement): void {
-  let activeExhibit: ExhibitItem | null = null;
-  let activeDetail: ExhibitDetail | null = null;
+const source = document.createElement('template');
+source.innerHTML = standsMarkup;
 
-  function render(): void {
-    if (!activeExhibit) {
-      container.innerHTML = `
-        <div class="figma-screen figma-exhibits-screen">
-          <div class="figma-screen-head">
-            <h1 class="figma-h1">Экспонаты</h1>
-            <p class="figma-subtitle">Архив древней бумаги, рукописей, гравюр и ботанических таблиц</p>
-          </div>
+function fragment(selector: string): DocumentFragment {
+  return source.content.querySelector<HTMLTemplateElement>(selector)!.content.cloneNode(true) as DocumentFragment;
+}
 
-          <div class="figma-exhibits-grid">
-            ${EXHIBITS.map(
-              (ex) => `
-                <button type="button" class="exhibit-wall-card" data-exhibit="${ex.id}">
-                  <div class="exhibit-frame-box">
-                    <span class="exhibit-fastener ${ex.fastener === 'pin' ? 'is-pin' : 'is-clip'}" aria-hidden="true"></span>
-                    <div class="exhibit-photo-well">
-                      <img src="${ex.plateSrc}" alt="${ex.title}" loading="lazy" />
-                    </div>
-                  </div>
-                  <div class="exhibit-caption-row">
-                    <div>
-                      <strong>${ex.title}</strong>
-                      <span>${ex.dateLine}</span>
-                    </div>
-                    <span class="exhibit-code">${ex.code}</span>
-                  </div>
-                </button>
-              `
-            ).join('')}
-          </div>
-        </div>
-      `;
+const zoom = 2.5;
+const duration = 220;
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
-      container.querySelectorAll<HTMLButtonElement>('[data-exhibit]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const found = EXHIBITS.find((e) => e.id === btn.dataset.exhibit) || null;
-          activeExhibit = found;
-          activeDetail = found ? found.details[0] : null;
-          render();
-        });
-      });
-      return;
+export function renderExhibitsView(container: HTMLElement, code = '', returnFrom = ''): void {
+  const valid = /^EXP-0[1-6]$/.test(code);
+  container.closest('.figma-shell')!.classList.toggle('is-exhibit-stand', valid);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!valid) {
+    container.innerHTML = '<section class="ex-gallery" aria-label="Экспонаты">'+wallMarkup+'</section>';
+    if (returnFrom && /^EXP-0[1-6]$/.test(returnFrom)) {
+      const gallery = container.firstElementChild as HTMLElement;
+      if (!reduceMotion.matches) gallery.animate([{opacity:0},{opacity:1}],{duration,easing:'ease-in-out'});
+      gallery.querySelector<HTMLAnchorElement>('[href="#exhibits/'+returnFrom+'"]')?.focus();
     }
-
-    const ex = activeExhibit;
-    const det = activeDetail || ex.details[0];
-
-    container.innerHTML = `
-      <div class="figma-screen figma-stand-screen">
-        <div class="stand-topbar">
-          <button type="button" class="stand-back-btn" id="standBackBtn">← Вернуться к экспонатам</button>
-          <span class="exhibit-code">${ex.code}</span>
-        </div>
-
-        <div class="stand-head">
-          <h1 class="figma-h1 stand-title">${ex.title}</h1>
-          <p class="figma-subtitle">${ex.standSubtitle} · Наведите курсор на лист для просвета и лупы 2.5×</p>
-        </div>
-
-        <div class="stand-layout">
-          <div class="stand-viewer" id="standViewer">
-            <img class="stand-plate-img" id="standPlateImg" src="${ex.plateSrc}" alt="${ex.title}" />
-            <div class="stand-loupe" id="standLoupe" style="background-image:url('${ex.plateSrc}')"></div>
-            ${ex.details
-              .map(
-                (d) => `
-                  <button
-                    type="button"
-                    class="tech-hotspot stand-hotspot ${det.num === d.num ? 'is-active' : ''}"
-                    data-det="${d.num}"
-                    style="left:${d.xPct}%;top:${d.yPct}%;"
-                  >${d.num}</button>
-                `
-              )
-              .join('')}
-          </div>
-
-          <aside class="figma-museum-card stand-info-card">
-            <div class="figma-museum-card-inner">
-              <div class="card-header-bar">
-                <span class="card-year-pill">Деталь · 2.5×</span>
-                <div class="stand-det-tabs">
-                  ${ex.details
-                    .map(
-                      (d) => `
-                        <button type="button" class="stand-det-tab ${det.num === d.num ? 'is-active' : ''}" data-det="${d.num}">
-                          ${d.num}
-                        </button>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </div>
-              <div class="card-kicker">${det.badge}</div>
-              <h3 class="card-title">${det.title}</h3>
-              <p class="card-desc">${det.body}</p>
-              <div class="stand-light-note">${ex.lightNote}</div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    `;
-
-    container.querySelector('#standBackBtn')?.addEventListener('click', () => {
-      activeExhibit = null;
-      activeDetail = null;
-      render();
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-det]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const num = Number(btn.dataset.det);
-        activeDetail = ex.details.find((d) => d.num === num) || ex.details[0];
-        render();
-      });
-    });
-
-    // Interactive 2.5x magnifier loupe on hover
-    const viewer = container.querySelector<HTMLElement>('#standViewer');
-    const loupe = container.querySelector<HTMLElement>('#standLoupe');
-    if (viewer && loupe) {
-      viewer.addEventListener('pointermove', (e) => {
-        const rect = viewer.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const px = (x / rect.width) * 100;
-        const py = (y / rect.height) * 100;
-        loupe.style.opacity = '1';
-        loupe.style.left = `${x}px`;
-        loupe.style.top = `${y}px`;
-        loupe.style.backgroundPosition = `${px}% ${py}%`;
-      });
-      viewer.addEventListener('pointerleave', () => {
-        loupe.style.opacity = '0';
-      });
-    }
+    return;
   }
 
-  render();
+  const stand = document.createElement('section');
+  stand.className = 'ex-stand';
+  stand.setAttribute('aria-label', 'Экспонат ' + code);
+  stand.append(fragment('[data-stand="'+code+'"]'));
+  container.replaceChildren(stand);
+  const surface = stand.querySelector<HTMLElement>('.ex-surface')!;
+  const photo = stand.querySelector<HTMLImageElement>('.ex-plate img')!;
+  const glow = stand.querySelector<HTMLElement>('.ex-glow')!;
+  const dock = stand.querySelector<HTMLElement>('.ex-lens-dock')!;
+  const spots = stand.querySelector<HTMLElement>('.ex-hotspots')!;
+  const panel = stand.querySelector<HTMLElement>('.ex-detail-panel')!;
+  const back = stand.querySelector<HTMLAnchorElement>('.ex-back')!;
+  const lens = document.createElement('div');
+  lens.className = 'ex-lens-follow';
+  lens.setAttribute('aria-hidden','true');
+  stand.append(lens);
+  let active = 0;
+  let inspecting = false;
+  let point = { x: 0.5, y: 0.5 };
+  let touchId: number | null = null;
+
+  function setDetail(detail: number, keyboard = false) {
+    active = detail;
+    spots.replaceChildren(fragment('[data-hotspots="'+code+'-'+active+'"]'));
+    if (detail) {
+      panel.replaceChildren(fragment('[data-detail="'+code+'-'+active+'"]'));
+      if (!reduceMotion.matches) panel.animate([{opacity:0},{opacity:1}], {duration,easing:'ease-in-out'});
+    } else {
+      panel.replaceChildren();
+    }
+    if (keyboard) spots.querySelector<HTMLButtonElement>('[data-spot="'+(active || 1)+'"]')?.focus({preventScroll:true});
+  }
+
+  function resetInspection() {
+    inspecting = false;
+    surface.classList.remove('is-lit');
+    stand.classList.remove('is-inspecting');
+  }
+
+  function inspect(x: number,y: number) {
+    const r = surface.getBoundingClientRect();
+    if (!r.width || !photo.complete || !photo.naturalWidth || !photo.naturalHeight) return;
+    point = { x:clamp(x,0,1),y:clamp(y,0,1) };
+    inspecting = true;
+    surface.classList.add('is-lit');
+    stand.classList.add('is-inspecting');
+    glow.style.left = point.x * 100 + '%';
+    glow.style.top = point.y * 100 + '%';
+
+    // The stand crops its source with object-fit: cover. Use the drawn bitmap,
+    // including its cropped edges, for the lens so both show the same detail.
+    const image = photo.getBoundingClientRect();
+    const scale = Math.max(image.width/photo.naturalWidth,image.height/photo.naturalHeight);
+    const width = photo.naturalWidth * scale, height = photo.naturalHeight * scale;
+    const clientX = r.left+point.x*r.width, clientY = r.top+point.y*r.height;
+    const imageX = (clientX-image.left+(width-image.width)/2)*zoom;
+    const imageY = (clientY-image.top+(height-image.height)/2)*zoom;
+    const size = lens.clientWidth;
+    lens.style.backgroundImage = 'url("'+photo.currentSrc+'")';
+    lens.style.backgroundSize = width*zoom+'px '+height*zoom+'px';
+    lens.style.backgroundPosition = clamp(size/2-imageX,size-width*zoom,0)+'px '+clamp(size/2-imageY,size-height*zoom,0)+'px';
+
+    const stage = stand.getBoundingClientRect();
+    const viewportRight = Math.min(document.documentElement.clientWidth,stage.right);
+    const rightOfPoint = clientX + 18;
+    const lensX = rightOfPoint+size+10 <= viewportRight ? rightOfPoint : clientX-size-18;
+    const viewportTop = Math.max(4,stage.top);
+    const viewportBottom = Math.min(window.innerHeight-5,stage.bottom);
+    lens.style.left = clamp(lensX,Math.max(5,stage.left),viewportRight-size-5)-stage.left+'px';
+    lens.style.top = clamp(clientY-size*0.7,viewportTop,Math.max(viewportTop,viewportBottom-size))-stage.top+'px';
+  }
+
+  function inspectPointer(event: PointerEvent) {
+    const r = surface.getBoundingClientRect();
+    inspect((event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);
+  }
+  surface.addEventListener('pointermove', event => {
+    if (event.pointerType==='mouse' || event.pointerType==='pen' || event.pointerId===touchId) inspectPointer(event);
+  });
+  surface.addEventListener('pointerdown', event => {
+    if (event.pointerType==='touch' && !(event.target as Element).closest('[data-spot]')) {
+      touchId = event.pointerId;
+      surface.setPointerCapture(event.pointerId);
+      inspectPointer(event);
+    }
+  });
+  surface.addEventListener('pointerleave', () => { if (touchId===null) resetInspection(); });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) surface.addEventListener(type,event=>{
+    if ((event as PointerEvent).pointerId!==touchId) return;
+    touchId=null;
+    resetInspection();
+  });
+  surface.addEventListener('keydown', event => {
+    const delta: Record<string,[number,number]> = {ArrowLeft:[-.075,0],ArrowRight:[.075,0],ArrowUp:[0,-.075],ArrowDown:[0,.075]};
+    if (event.target!==surface || !delta[event.key]) return;
+    event.preventDefault();
+    inspect(point.x+delta[event.key][0], point.y+delta[event.key][1]);
+  });
+  surface.addEventListener('blur',resetInspection);
+  spots.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-spot]');
+    if (!button) return;
+    const detail=Number(button.dataset.spot);
+    resetInspection();
+    setDetail(detail===active ? 0 : detail,event.detail===0);
+  });
+  // A touch drag on the exhibit can suppress the next native click. Activate
+  // a short tap directly and ignore the browser's duplicate synthesized click.
+  let tap: { target: HTMLElement; x: number; y: number } | null = null;
+  stand.addEventListener('pointerdown', event => {
+    const target = (event.target as Element).closest<HTMLElement>('[data-spot], .ex-back');
+    if (event.pointerType==='touch' && event.isPrimary && target) tap={target,x:event.clientX,y:event.clientY};
+  });
+  stand.addEventListener('pointercancel', () => { tap=null; });
+  stand.addEventListener('pointerup', event => {
+    if (event.pointerType!=='touch' || !event.isPrimary || !tap) return;
+    const {target,x,y}=tap;
+    tap=null;
+    if (target.contains(event.target as Node) && Math.hypot(event.clientX-x,event.clientY-y)<12) target.click();
+  });
+  stand.addEventListener('click', event => {
+    if (event instanceof PointerEvent && event.pointerType==='touch' &&
+      (event.target as Element).closest('[data-spot], .ex-back')) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+    }
+  }, {capture:true});
+  stand.addEventListener('keydown', event => {
+    if (event.key!=='Escape') return;
+    if (active) setDetail(0,true);
+    else if (inspecting) resetInspection();
+    else back.click();
+  });
+  if (!dock.querySelector('img')) dock.hidden = true;
+  setDetail(0);
+  if (!reduceMotion.matches) stand.animate([{opacity:0},{opacity:1}],{duration,easing:'ease-in-out'});
 }
