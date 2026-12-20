@@ -7,6 +7,7 @@ const plants = [
     id: 'bamboo',
     name: 'Бамбук',
     latin: 'Bambusa bambos',
+    aspect: 2119 / 2833,
     overview: 'Злак с одревесневающими стеблями и узкими листьями. На таблице видны растение целиком и его ветви.',
     part: 'Молодые стебли',
     fiber: 'Молодые стебли вымачивали и варили, затем толкли размягчённые волокна.',
@@ -18,6 +19,7 @@ const plants = [
     id: 'hemp',
     name: 'Конопля посевная',
     latin: 'Cannabis sativa',
+    aspect: 1816 / 2177,
     overview: 'Травянистое растение с пальчато-сложными листьями. На таблице показаны цветки, плоды и семена.',
     part: 'Луб стебля',
     fiber: 'Из наружного слоя стебля выделяли длинные прочные волокна для бумажной массы.',
@@ -29,6 +31,7 @@ const plants = [
     id: 'mulberry',
     name: 'Бруссонетия бумажная',
     latin: 'Broussonetia papyrifera',
+    aspect: 1280 / 2051,
     overview: 'Бумажная шелковица — дерево семейства тутовых. На таблице видны цельные и лопастные листья, цветки и красное соплодие.',
     part: 'Внутренний слой коры',
     fiber: 'От наружной коры отделяли луб — слой длинных, гибких волокон.',
@@ -53,7 +56,10 @@ export function renderRawView(container: HTMLElement): void {
           `).join('')}
         </div>
         <figure class="raw-plate" id="raw-plate">
-          <img />
+          <button type="button" class="raw-plate-open" aria-haspopup="dialog" aria-controls="raw-viewer"
+            aria-expanded="false" title="Рассмотреть таблицу на просвет">
+            <img />
+          </button>
         </figure>
         <article class="raw-description" id="raw-description" aria-labelledby="raw-plant-name">
           <h2 id="raw-plant-name" aria-live="polite"></h2>
@@ -72,11 +78,22 @@ export function renderRawView(container: HTMLElement): void {
           </footer>
         </article>
       </div>
+      <dialog class="raw-viewer" id="raw-viewer" aria-label="Ботаническая таблица на просвет">
+        <button type="button" class="raw-viewer-close" aria-label="Опустить таблицу" autofocus>×</button>
+        <div class="raw-viewer-plate">
+          <img class="raw-viewer-image" />
+          <img class="raw-viewer-hand" src="./assets/raw/722e1f05a66ae6ad.png" alt="" draggable="false" />
+        </div>
+      </dialog>
     </section>
   `;
 
   const picks = [...container.querySelectorAll<HTMLButtonElement>('.raw-pick')];
+  const openPlate = container.querySelector<HTMLButtonElement>('.raw-plate-open')!;
   const plate = container.querySelector<HTMLImageElement>('.raw-plate img')!;
+  const viewer = container.querySelector<HTMLDialogElement>('.raw-viewer')!;
+  const heldPlate = viewer.querySelector<HTMLElement>('.raw-viewer-plate')!;
+  const heldImage = viewer.querySelector<HTMLImageElement>('.raw-viewer-image')!;
   const description = container.querySelector<HTMLElement>('.raw-description')!;
   const name = description.querySelector('h2')!;
   const latin = description.querySelector('.raw-latin')!;
@@ -87,6 +104,7 @@ export function renderRawView(container: HTMLElement): void {
   const credit = description.querySelector('a')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let selected = -1;
+  let lift: Animation | undefined;
 
   function select(index: number) {
     if (index === selected) return;
@@ -102,6 +120,7 @@ export function renderRawView(container: HTMLElement): void {
     history.textContent = plant.history;
     plate.alt = `${plant.name} · ${plant.latin}. Ботаническая таблица.`;
     plate.src = `${atlasPath}${plant.id}-plate.webp`;
+    openPlate.setAttribute('aria-label', `${plant.name}: рассмотреть таблицу на просвет`);
     credit.href = plant.source;
     credit.textContent = plant.credit;
     if (animate) {
@@ -111,6 +130,36 @@ export function renderRawView(container: HTMLElement): void {
       }
     }
   }
+
+  openPlate.addEventListener('click', () => {
+    if (viewer.open) return;
+    const aspect = plants[selected].aspect;
+    const from = plate.getBoundingClientRect();
+    heldPlate.style.setProperty('--raw-plate-aspect', String(aspect));
+    heldImage.src = plate.src;
+    heldImage.alt = plate.alt;
+    viewer.showModal();
+    openPlate.setAttribute('aria-expanded', 'true');
+
+    if (!reduceMotion.matches) {
+      const to = heldPlate.getBoundingClientRect();
+      const scale = Math.min(from.width, from.height * aspect) / to.width;
+      const dx = (from.left + from.right - to.left - to.right) / 2;
+      const dy = (from.top + from.bottom - to.top - to.bottom) / 2;
+      lift = heldPlate.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: .55 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 300, easing: 'cubic-bezier(.2,.72,.24,1)' });
+    }
+  });
+
+  viewer.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => {
+    if (viewer.open) return;
+    lift?.cancel();
+    openPlate.setAttribute('aria-expanded', 'false');
+    openPlate.focus({ preventScroll: true });
+  });
 
   picks.forEach((button, index) => button.addEventListener('click', () => select(index)));
   select(0);

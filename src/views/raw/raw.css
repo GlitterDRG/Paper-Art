@@ -75,6 +75,15 @@
   place-items:center;
   padding:1.2cqw;
 }
+.raw-plate-open {
+  display:block;
+  width:100%;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:zoom-in;
+  touch-action:manipulation;
+}
 .raw-plate img {
   display:block;
   width:100%;height:35.2cqw;
@@ -112,6 +121,60 @@
 }
 .raw-credit a {color:inherit;text-decoration-color:#aa977a;text-underline-offset:.14em;}
 .raw-board :is(button,a):focus-visible {outline:2px solid #9c6631;outline-offset:3px;}
+body:has(.raw-viewer[open]) {overflow:hidden;}
+.raw-viewer {
+  --raw-hand-width:clamp(78px,20dvh,170px);
+  position:fixed;
+  inset:0;
+  width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;
+  overflow:hidden;overscroll-behavior:contain;
+  background:transparent;
+  cursor:zoom-out;
+}
+.raw-viewer[open] {display:grid;place-items:center;}
+.raw-viewer::backdrop {
+  background:radial-gradient(ellipse at center,#262019ad 0%,#1a1510e6 71%,#15100df5 100%);
+  animation:raw-viewer-dim .23s ease-out;
+}
+@keyframes raw-viewer-dim {from {opacity:0;} to {opacity:1;}}
+.raw-viewer-plate {
+  position:relative;
+  width:min(73vw,750px,calc((100dvh - max(64px,12dvh)) * var(--raw-plate-aspect)));
+}
+.raw-viewer-image {
+  display:block;
+  width:100%;aspect-ratio:var(--raw-plate-aspect);
+  object-fit:contain;
+  background:#f4e9d1;
+  box-shadow:0 0 25px #ffebbb60,0 0 72px #f2c07f46,0 18px 44px #130e0aab;
+}
+.raw-viewer-plate::after {
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 48% 46%,#fff6db2a,transparent 75%);
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.raw-viewer-hand {
+  position:absolute;z-index:1;
+  left:100%;top:63%;
+  width:var(--raw-hand-width);height:auto;
+  translate:-25% -40%;transform-origin:25% 40%;
+  filter:drop-shadow(2px 4px 4px #1a130e72);
+  pointer-events:none;user-select:none;
+}
+.raw-viewer-close {
+  position:absolute;z-index:2;
+  top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+  display:grid;place-items:center;
+  width:44px;height:44px;padding:0;
+  border:1px solid #f5e6cc66;border-radius:var(--button-radius);
+  background:#221b15b3;color:#fff2db;
+  font:28px/1 'Exhibition PT Serif', Georgia, serif;
+  cursor:pointer;touch-action:manipulation;
+}
+.raw-viewer-close:focus-visible {outline-color:#f4d8a7;}
 @media(max-width:800px) {
   .figma-shell.is-raw {display:flex;}
   .is-raw .figma-main {display:block;}
@@ -146,4 +209,11 @@
   .raw-plate img {height:clamp(285px,110vw,580px);}
   .raw-description {padding:16px;font-size:15px;}
   .raw-description h2 {font-size:24px;}
+  .raw-viewer {--raw-hand-width:clamp(62px,20vw,100px);}
+  .raw-viewer-plate {
+    width:min(calc(100vw - 26px),calc((100dvh - max(95px,1.7 * var(--raw-hand-width))) * var(--raw-plate-aspect)));
+    translate:0 -9px;
+  }
+  .raw-viewer-hand {left:77%;top:100%;rotate:78deg;}
 }
+@media(prefers-reduced-motion:reduce) {.raw-viewer::backdrop {animation:none;}}
