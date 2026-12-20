@@ -40,6 +40,7 @@
   font:inherit;color:inherit;border:0;background:transparent;padding:0;
 }
 .tech-hotspot-art,.tech-fire-art {pointer-events:none;}
+.tech-step-arrow {border-radius:var(--button-radius);}
 .tech-hit:is(:hover,:focus-visible),.tech-bellows:focus-visible {
   border:1px solid #e2c998b3;border-radius:50%;background:#f0d8a61c;
 }
@@ -94,7 +95,7 @@
   .tech-step-dot,.tech-step-arrow {
     position:relative!important;inset:auto!important;
     width:clamp(29px,8.1vw,40px)!important;height:36px!important;
-    border:1px solid #c9b78f;border-radius:4px;background:#faf5e8;
+    border:1px solid #c9b78f;border-radius:var(--button-radius);background:#faf5e8;
   }
   .tech-step-dot span {visibility:visible;font-size:14px;}
   .tech-step-dot[aria-current=step] {background:#e0d0ad;border-color:#9c6631;}

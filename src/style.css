@@ -12,6 +12,7 @@
   --card-border: #D9C8A9;
   --card-shadow: 2px 3px 4px rgba(81, 67, 50, 0.21);
   --font-serif: 'PT Serif', Georgia, 'Times New Roman', serif;
+  --button-radius: 9999px;
 }
 
 *, *::before, *::after {
@@ -156,7 +157,7 @@ button {
   right:calc(55 * var(--u));
   display:flex;align-items:center;justify-content:center;width:max-content;
   min-height:max(32px,calc(34 * var(--u)));padding:0 max(11px,calc(14 * var(--u)));
-  border:1px solid #a385633f;border-radius:8px;background:#f8f2e6;color:var(--ink-primary);
+  border:1px solid #a385633f;border-radius:var(--button-radius);background:#f8f2e6;color:var(--ink-primary);
   font-size:max(12px,calc(14 * var(--u)));line-height:1.2;text-decoration:none;white-space:nowrap;
 }
 .figma-next[hidden],.figma-next-compact {display:none;}
@@ -169,6 +170,7 @@ button {
   z-index: 1;
   flex: 1 0 auto;
 }
+.figma-main > button {border-radius:var(--button-radius);}
 .figma-main h1[tabindex='-1']:focus {outline:none;}
 
 @media (max-width: 800px) {

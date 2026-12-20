@@ -37,10 +37,11 @@
 .keepsake-swatches button,.keepsake-actions button,.keepsake-inscription textarea {
   border:1px solid #3a2e2152;background:#fffdf9e6;color:#1f1b16;font:inherit;
 }
+.keepsake-swatches button,.keepsake-actions button,.keepsake-notice button {border-radius:var(--button-radius);}
 .keepsake-swatches button {
   flex:1 1 auto;display:flex;justify-content:center;align-items:center;gap:calc(5 * var(--u));
   padding:calc(8 * var(--u)) calc(6 * var(--u));min-height:36px;
-  border-color:#3a2e2129;border-radius:2px;font-size:max(11px,calc(12 * var(--u)));line-height:1.2;
+  border-color:#3a2e2129;font-size:max(11px,calc(12 * var(--u)));line-height:1.2;
   cursor:pointer;touch-action:manipulation;
   transition:border-color .25s ease-in-out;
 }
@@ -76,10 +77,10 @@
   font-size:max(12px,calc(14 * var(--u)));line-height:1.25;
 }
 .keepsake-actions button,.keepsake-inscription textarea {
-  border-radius:2px;min-width:0;
+  min-width:0;
   padding:calc(8 * var(--u)) calc(10 * var(--u));font-size:max(12px,calc(13.5 * var(--u)));line-height:1.25;
 }
-.keepsake-inscription textarea {width:100%;height:100%;min-height:0;resize:none;background:#fffdf9f0;}
+.keepsake-inscription textarea {width:100%;height:100%;min-height:0;resize:none;background:#fffdf9f0;border-radius:2px;}
 .keepsake-inscription textarea::placeholder {color:#7c7163;font-style:italic;}
 .keepsake-button-set {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(8 * var(--u));
@@ -127,7 +128,7 @@
 }
 .keepsake-notice button {
   color:#f8f4ec;background:#1f1b16f0;border:1px solid #d4c5aa59;
-  padding:12px 20px;border-radius:8px;box-shadow:0 10px 24px #00000038;font:inherit;font-size:13.5px;
+  padding:12px 20px;box-shadow:0 10px 24px #00000038;font:inherit;font-size:13.5px;
   cursor:pointer;touch-action:manipulation;
 }
 @media(max-width:800px) {

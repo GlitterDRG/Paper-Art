@@ -65,7 +65,7 @@
   position:absolute;left:50%;top:min(76.2963%,calc(100% - max(44px,52 * var(--u)) - 8px));
   translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
   min-height:max(44px,calc(47 * var(--u)));padding:0 max(17px,calc(22 * var(--u)));
-  border:1px solid #f7ebd4e6;border-radius:8px;background:#f6edde;color:#33291d;
+  border:1px solid #f7ebd4e6;border-radius:var(--button-radius);background:#f6edde;color:#33291d;
   font-size:clamp(15px,calc(18 * var(--u)),30px);line-height:1.2;text-decoration:none;white-space:nowrap;
 }
 .home-start:hover {background:#fff7e9;}
