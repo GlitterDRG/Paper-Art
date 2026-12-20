@@ -10,8 +10,8 @@ export function mountTodaySection(container: HTMLElement): void {
     <section class="keepsake-scroll" aria-labelledby="keepsake-heading">
       <div class="keepsake-page">
         <header class="keepsake-header">
-          <h1 id="keepsake-heading">Бумага сегодня</h1>
-          <p>Оставьте след на бумаге · памятный лист выставки</p>
+          <h1 id="keepsake-heading">Памятный лист выставки</h1>
+          <p>На память о выставке «Искусство изготовления бумаги»</p>
         </header>
         <section class="keepsake-workbench" aria-label="Памятный лист выставки">
           <div class="keepsake-topline">
@@ -45,19 +45,12 @@ export function mountTodaySection(container: HTMLElement): void {
             <span id="sealStatus" role="status">Печать не поставлена</span>
           </div>
         </section>
-      </div>
-      <footer class="keepsake-footer">
-        <button type="button" class="keepsake-torn-band" id="colophonToggle" aria-controls="colophonDrawer" aria-expanded="false">
-          <span class="keepsake-torn-map" aria-hidden="true"><img src="./assets/figma/eurasia-map.png" alt="" /></span>
-          <span class="keepsake-torn-fade" aria-hidden="true"></span>
-          <img class="keepsake-torn-edge" src="./assets/keepsake/torn-edge.svg" alt="" />
-          <span class="keepsake-torn-label">
-            <img src="./assets/keepsake/chevron.svg" alt="" />
-            <span>${sourceLabel}</span>
-          </span>
+        <button type="button" class="keepsake-more" id="colophonToggle" aria-label="${sourceLabel}"
+          aria-controls="colophonDrawer" aria-expanded="false">
+          <img src="./assets/keepsake/chevron.svg" alt="" />
         </button>
-        <div class="keepsake-colophon" id="colophonDrawer" hidden>${sources}</div>
-      </footer>
+      </div>
+      <footer class="keepsake-colophon" id="colophonDrawer" hidden>${sources}</footer>
     </section>
     <div class="keepsake-notice" role="status" aria-live="polite" hidden>
       <button type="button"></button>
@@ -73,7 +66,6 @@ export function mountTodaySection(container: HTMLElement): void {
   const seal=find<HTMLButtonElement>('#sealBtn');
   const save=find<HTMLButtonElement>('#saveBtn');
   const toggle=find<HTMLButtonElement>('#colophonToggle');
-  const label=find<HTMLElement>('.keepsake-torn-label span');
   const drawer=find('#colophonDrawer');
   const notice=find('.keepsake-notice');
   const noticeText=find<HTMLButtonElement>('.keepsake-notice button');
@@ -175,7 +167,7 @@ export function mountTodaySection(container: HTMLElement): void {
     const opening=drawer.hidden;
     drawer.hidden=!opening;
     toggle.setAttribute('aria-expanded',String(opening));
-    label.textContent=opening?'Свернуть источники и сведения об авторах':sourceLabel;
+    toggle.setAttribute('aria-label',opening?'Свернуть источники и сведения об авторах':sourceLabel);
     if(opening) {
       find('#keepsake-sources-heading').focus({preventScroll:true});
       const mobile=matchMedia('(max-width: 800px)').matches;
