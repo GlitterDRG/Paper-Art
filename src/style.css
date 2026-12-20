@@ -34,6 +34,10 @@ button {
 }
 
 .figma-shell {
+  --u: calc(100vw / 1344);
+  --exhibition-width: min(100vw, calc((100dvh - 81 * var(--u)) * 1344 / 675));
+  --exhibition-unit: calc(var(--exhibition-width) / 1344);
+  --exhibition-top: max(0px, calc((100dvh - 81 * var(--u) - 675 * var(--exhibition-unit)) / 2));
   position: relative;
   min-height: 100vh;
   display: flex;
@@ -151,6 +155,16 @@ button {
   position: relative;
   z-index: 1;
   flex: 1 0 auto;
+}
+
+@media (max-width: 800px) {
+  .figma-main :is(.home-directory h2,.route-heading h1,.raw-title,.tech-title,.ex-title,.keepsake-header h1) {
+    font-size:clamp(29px,9vw,36px)!important;
+  }
+}
+@media (max-width: 490px) {
+  /* Long section titles can wrap without moving the subtitle on narrow screens. */
+  .figma-main :is(.route-heading h1,.raw-title,.tech-title,.ex-title,.keepsake-header h1) {min-height:2lh;}
 }
 
 /* ============================================================

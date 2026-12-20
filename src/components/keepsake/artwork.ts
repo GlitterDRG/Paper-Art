@@ -35,6 +35,7 @@ export function createArtwork(canvas: HTMLCanvasElement, beginWriting: () => voi
   const ctx = canvas.getContext('2d')!;
   const w=canvas.width, h=canvas.height;
   const scale=w/912;
+  const sheetBottom=h/scale;
   const createSurface=()=>{
     const layer=document.createElement('canvas');
     layer.width=w;
@@ -50,6 +51,8 @@ export function createArtwork(canvas: HTMLCanvasElement, beginWriting: () => voi
   let current: Paper='bamboo';
   let signature='';
   let stamped=false;
+  let imported: HTMLImageElement | undefined;
+  let importVersion=0;
   let pointer: number | null=null;
   let last: Point | undefined;
   let lastTime=0;
@@ -104,22 +107,33 @@ export function createArtwork(canvas: HTMLCanvasElement, beginWriting: () => voi
   function redraw(time=performance.now()) {
     cancelAnimationFrame(frame);
     paintPaper(ctx,time);
+    if (imported) {
+      const zoom=Math.min(w*.92/imported.naturalWidth,h*.73/imported.naturalHeight);
+      const width=imported.naturalWidth*zoom;
+      const height=imported.naturalHeight*zoom;
+      ctx.drawImage(imported,(w-width)/2,(h*.86-height)/2,width,height);
+    }
     ctx.drawImage(strokes,0,0);
     ctx.save();
     ctx.scale(scale,scale);
     ctx.fillStyle='#5c4e3c73';
     ctx.font='11.5px '+font;
     ctx.textBaseline='top';
-    ctx.fillText('Искусство изготовления бумаги · 2026',21,252);
+    ctx.fillText('Искусство изготовления бумаги · 2026',21,sheetBottom-26);
     if (signature) {
       ctx.fillStyle='#221c16db';
       ctx.font='italic 22px '+font;
       ctx.textAlign='right';
-      ctx.fillText(signature,stamped?807:883,233,stamped?774:850);
+      const lines=signature.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      const inscription=[...lines.slice(0,2),lines.slice(2).join(' ')].filter(Boolean);
+      inscription.forEach((line,index)=>{
+        const y=sheetBottom-45-25*(inscription.length-1-index);
+        ctx.fillText(line,stamped?807:883,y,stamped?774:850);
+      });
     }
     if (stamped && stamp) {
       ctx.globalCompositeOperation='multiply';
-      ctx.drawImage(stamp,823,194.54);
+      ctx.drawImage(stamp,823,sheetBottom-83.46);
     }
     ctx.restore();
     if (transitionStart!==undefined && canvas.isConnected) frame=requestAnimationFrame(redraw);
@@ -197,7 +211,28 @@ export function createArtwork(canvas: HTMLCanvasElement, beginWriting: () => voi
     setPaper,
     setSignature(value: string) { signature=value; redraw(); },
     setStamp(value: boolean) { stamped=value; redraw(); },
+    async importPng(file: File) {
+      const version=++importVersion;
+      const currentImport=()=>version===importVersion && canvas.isConnected;
+      const url=URL.createObjectURL(file);
+      try {
+        const header=new Uint8Array(await file.slice(0,8).arrayBuffer());
+        if (![137,80,78,71,13,10,26,10].every((value,i)=>header[i]===value)) throw Error('Invalid PNG');
+        const image=await loadImage(url);
+        if (!currentImport()) return false;
+        imported=image;
+        redraw();
+        return true;
+      } catch (error) {
+        if (!currentImport()) return false;
+        throw error;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    },
     clear() {
+      importVersion++;
+      imported=undefined;
       pointer=null;
       last=undefined;
       ink.clearRect(0,0,w,h);

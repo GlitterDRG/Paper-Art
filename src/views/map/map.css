@@ -15,7 +15,11 @@
   aspect-ratio:1344 / 687;
   container-type:inline-size;
 }
-.route-heading {position:absolute;inset:0;pointer-events:none;}
+.route-heading {
+  position:absolute;top:50%;left:50%;width:var(--exhibition-width);
+  translate:-50% calc(-337.5 * var(--exhibition-unit));
+  container-type:inline-size;pointer-events:none;
+}
 .route-map,.route-time,.route-card-stack {position:absolute;container-type:inline-size;}
 .route-map {left:4.166667%;top:25.76419%;width:68.60119%;aspect-ratio:922 / 424;overflow:hidden;}
 .route-time {left:0;top:87.4818%;width:100%;aspect-ratio:1344 / 86;}
@@ -41,8 +45,8 @@
   .is-map .figma-main {display:block;}
   .route-board {width:100%;aspect-ratio:auto;padding:20px 14px;display:flex;flex-direction:column;gap:16px;}
   .route-heading,.route-map,.route-card-stack {position:relative;inset:auto;}
+  .route-heading {width:auto;translate:none;}
   .route-heading h1,.route-heading>div {position:static!important;width:auto!important;}
-  .route-heading h1 {font-size:36px!important;}
   .route-heading>p {display:none;}
   .route-heading>div {font-size:15px!important;margin-top:8px;}
   .route-map {width:100%;margin-top:12px;}

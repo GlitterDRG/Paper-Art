@@ -9,7 +9,7 @@
 .is-raw .figma-nav-btn.is-active::after {width:100%;}
 .raw-board {
   position:relative;
-  width:min(100%, calc((100dvh - 81 * var(--u)) * 1344 / 675));
+  width:var(--exhibition-width);
   aspect-ratio:1344 / 675;
   container-type:inline-size;
 }
@@ -71,7 +71,6 @@
   .is-raw .figma-main {display:block;}
   .raw-board {width:100%;aspect-ratio:auto;padding:20px 14px 32px;}
   .raw-title,.raw-subtitle {position:static!important;width:auto!important;}
-  .raw-title {font-size:36px!important;}
   .raw-subtitle {font-size:15px!important;margin-top:8px;white-space:normal!important;}
   .raw-herbarium,.raw-connector,.raw-description {display:none!important;}
   .raw-mobile-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0;}

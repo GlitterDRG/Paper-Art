@@ -9,7 +9,7 @@
 .is-tech .figma-nav-btn.is-active::after {width:100%;}
 .tech-board {
   position:relative;
-  width:min(100%,calc((100dvh - 81 * var(--u)) * 1344 / 675));
+  width:var(--exhibition-width);
   aspect-ratio:1344 / 675;
   container-type:inline-size;
 }
@@ -67,11 +67,10 @@
   .is-tech .figma-main {display:block;}
   .tech-board {
     width:100%;aspect-ratio:auto;display:flex;flex-direction:column;
-    align-items:stretch;padding:18px 14px 28px;
+    align-items:stretch;padding:20px 14px 28px;
   }
   .tech-heading,.tech-foot {position:relative;inset:auto;}
   .tech-heading>* {position:static!important;width:auto!important;}
-  .tech-heading .tech-title {font-size:clamp(26px,7vw,42px)!important;}
   .tech-heading .tech-subtitle {font-size:15px!important;margin-top:8px;}
   .tech-scene {position:relative;inset:auto;width:min(100%,540px);margin:16px auto 3px;}
   .tech-bellows span {font-size:12px;opacity:1;}

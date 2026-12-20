@@ -10,7 +10,7 @@
 .figma-shell.is-exhibit-stand {grid-template-rows:minmax(0,1fr);background:#362e24;}
 .is-exhibit-stand :is(.figma-header,.figma-paper-bg) {display:none;}
 .ex-gallery,.ex-stand {position:relative;container-type:inline-size;isolation:isolate;}
-.ex-gallery {width:min(100%,calc((100dvh - 81 * var(--u)) * 1344 / 675));aspect-ratio:1344 / 675;}
+.ex-gallery {width:var(--exhibition-width);aspect-ratio:1344 / 675;}
 .ex-stand {width:min(100%,calc(100dvh * 1344 / 756));aspect-ratio:1344 / 756;}
 .ex-gallery img,.ex-stand img {display:block;}
 .ex-light-room>div {background-size:100% 100%;}
@@ -67,7 +67,6 @@
   .is-exhibits .figma-main {display:block;}
   .ex-gallery,.ex-stand {width:100%;aspect-ratio:auto;padding:20px 14px 32px;}
   .ex-title,.ex-subtitle {position:static!important;width:auto!important;}
-  .ex-title {font-size:36px!important;}
   .ex-subtitle {margin-top:8px;font-size:15px!important;white-space:normal!important;}
   .ex-wall {position:static;width:100%;aspect-ratio:auto;margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;}
   .ex-card {position:relative;inset:auto;width:100%;}

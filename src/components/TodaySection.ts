@@ -8,49 +8,53 @@ const sourceLabel = 'Источники, литература и авторы п
 export function mountTodaySection(container: HTMLElement): void {
   container.innerHTML = `
     <section class="keepsake-scroll" aria-labelledby="keepsake-heading">
-      <div class="keepsake-page">
-        <header class="keepsake-header">
-          <h1 id="keepsake-heading">Памятный лист выставки</h1>
-          <p>На память о выставке «Искусство изготовления бумаги»</p>
-        </header>
-        <section class="keepsake-workbench" aria-label="Памятный лист выставки">
-          <div class="keepsake-mount">
-            <div class="keepsake-paper">
-              <canvas id="keepsakeCanvas" width="1824" height="556" aria-label="Лист для свободного рисования"></canvas>
-              <span id="canvasPlaceholder">Проведите кистью по листу…</span>
+      <div class="keepsake-stage">
+        <div class="keepsake-page">
+          <header class="keepsake-header">
+            <h1 id="keepsake-heading">Памятный лист выставки</h1>
+            <p>На память о выставке «Искусство изготовления бумаги»</p>
+          </header>
+          <section class="keepsake-workbench" aria-label="Памятный лист выставки">
+            <div class="keepsake-mount">
+              <div class="keepsake-paper">
+                <canvas id="keepsakeCanvas" width="1824" height="912" aria-label="Лист для свободного рисования"></canvas>
+                <span id="canvasPlaceholder">Проведите кистью по листу…</span>
+              </div>
+              <img class="keepsake-pin" src="./assets/raw/6799e5bb5dfaab0e.svg" alt="" />
             </div>
-            <img class="keepsake-pin" src="./assets/raw/6799e5bb5dfaab0e.svg" alt="" />
-          </div>
-          <div class="keepsake-caption">
-            <div class="keepsake-instructions">
+            <div class="keepsake-caption">
               <h2>Оставьте след на бумаге</h2>
               <p id="paperMetaLabel" role="status"></p>
             </div>
-            <div class="keepsake-caption-controls">
+            <div class="keepsake-controls">
               <div class="keepsake-swatches" role="group" aria-label="Выбор сорта бумаги">
                 ${Object.entries(papers).map(([key,paper])=>`
                   <button type="button" data-paper="${key}" aria-pressed="${key==='bamboo'}">
                     <img src="./assets/keepsake/${key}-dot.svg" alt="" />${paper.label}
                   </button>`).join('')}
               </div>
-              <p id="sealStatus" role="status">Печать не поставлена</p>
+              <label class="keepsake-inscription" for="inscriptionInput">
+                Подпись на памятном листе
+                <textarea id="inscriptionInput" maxlength="48" autocomplete="off" rows="4"
+                  placeholder="Например, «Казань, 2026»"></textarea>
+              </label>
+              <div class="keepsake-actions">
+                <p id="sealStatus" role="status">Печать не поставлена</p>
+                <div class="keepsake-button-set">
+                  <button type="button" id="sealBtn" aria-pressed="false">Поставить печать</button>
+                  <button type="button" id="clearBtn">Очистить</button>
+                  <button type="button" id="importBtn">Импорт PNG</button>
+                  <button type="button" id="saveBtn">Сохранить PNG</button>
+                  <input id="keepsakeFile" type="file" accept="image/png,.png" hidden />
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="keepsake-actions">
-            <input id="inscriptionInput" type="text" maxlength="48" autocomplete="off"
-              placeholder="Ваша подпись или строка (например, «Казань, 2026»)"
-              aria-label="Подпись на памятном листе" />
-            <div class="keepsake-button-set">
-              <button type="button" id="sealBtn" aria-pressed="false">Поставить печать</button>
-              <button type="button" id="clearBtn">Очистить</button>
-              <button type="button" id="saveBtn">Сохранить PNG</button>
-            </div>
-          </div>
-        </section>
-        <button type="button" class="keepsake-more" id="colophonToggle" aria-label="${sourceLabel}"
-          aria-controls="colophonDrawer" aria-expanded="false">
-          <img src="./assets/keepsake/chevron.svg" alt="" />
-        </button>
+          </section>
+          <button type="button" class="keepsake-more" id="colophonToggle" aria-label="${sourceLabel}"
+            aria-controls="colophonDrawer" aria-expanded="false">
+            <img src="./assets/keepsake/chevron.svg" alt="" />
+          </button>
+        </div>
       </div>
       <footer class="keepsake-colophon" id="colophonDrawer" hidden>${sources}</footer>
     </section>
@@ -64,7 +68,9 @@ export function mountTodaySection(container: HTMLElement): void {
   const paperMeta=find('#paperMetaLabel');
   const status=find('#sealStatus');
   const placeholder=find('#canvasPlaceholder');
-  const input=find<HTMLInputElement>('#inscriptionInput');
+  const input=find<HTMLTextAreaElement>('#inscriptionInput');
+  const fileInput=find<HTMLInputElement>('#keepsakeFile');
+  const importButton=find<HTMLButtonElement>('#importBtn');
   const seal=find<HTMLButtonElement>('#sealBtn');
   const save=find<HTMLButtonElement>('#saveBtn');
   const toggle=find<HTMLButtonElement>('#colophonToggle');
@@ -75,10 +81,11 @@ export function mountTodaySection(container: HTMLElement): void {
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let paper:Paper='bamboo';
   let hasInk=false;
+  let hasImport=false;
   let stamped=false;
   let notification=0;
   let scrolling=0;
-  const refreshHint=()=>{placeholder.hidden=hasInk || !!input.value.trim();};
+  const refreshHint=()=>{placeholder.hidden=hasInk || hasImport || !!input.value.trim();};
   const artwork=createArtwork(find<HTMLCanvasElement>('#keepsakeCanvas'),()=>{
     hasInk=true;
     refreshHint();
@@ -115,6 +122,7 @@ export function mountTodaySection(container: HTMLElement): void {
     input.value='';
     stamped=false;
     hasInk=false;
+    hasImport=false;
     updateSeal();
     refreshHint();
   };
@@ -127,6 +135,21 @@ export function mountTodaySection(container: HTMLElement): void {
     notification=window.setTimeout(()=>{notice.hidden=true;},2000);
   }
   noticeText.onclick=()=>{window.clearTimeout(notification);notice.hidden=true;};
+  importButton.onclick=()=>fileInput.click();
+  fileInput.onchange=async()=>{
+    const file=fileInput.files?.[0];
+    fileInput.value='';
+    if(!file) return;
+    try {
+      if(await artwork.importPng(file)) {
+        hasImport=true;
+        refreshHint();
+        announce('PNG добавлен на памятный лист.');
+      }
+    } catch {
+      announce('Не удалось открыть изображение PNG.');
+    }
+  };
   save.onclick=async()=>{
     save.disabled=true;
     try {
@@ -181,8 +204,8 @@ export function mountTodaySection(container: HTMLElement): void {
     }
   };
 
-  // Preserve button taps after drawing with touch. The input keeps its native
-  // events so tapping it can still open the keyboard and use an IME.
+  // Preserve button taps after drawing with touch. Opening the file picker
+  // from pointerup also keeps the browser's user activation for the dialog.
   let tap: {button:HTMLButtonElement;x:number;y:number} | null=null;
   page.addEventListener('pointerdown',e=>{
     const button=(e.target as Element).closest('button');

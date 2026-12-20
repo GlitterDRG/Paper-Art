@@ -70,7 +70,10 @@
 .home-down img { width:calc(42 * var(--u)); height:auto; }
 
 .home-sections {
-  position:relative; isolation:isolate; min-height:max(calc(971 * var(--u)), calc(100cqh + 296 * var(--u))); background:#f6f1e7;
+  --directory-label-top:calc(var(--exhibition-top) + 19 * var(--exhibition-unit));
+  position:relative; isolation:isolate;
+  min-height:max(calc(971 * var(--u)), calc(100cqh + 316 * var(--u) - var(--directory-label-top)));
+  background:#f6f1e7;
 }
 .home-paper { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.38; pointer-events:none; }
 .home-transition {
@@ -83,14 +86,15 @@
 }
 .home-directory { position:relative; padding-top:calc(316 * var(--u)); }
 .home-directory h2 {
-  font-size:calc(46 * var(--u)); font-weight:400; line-height:1.11;
-  margin-left:calc(55 * var(--u)); scroll-margin-top:calc(20 * var(--u));
+  font-size:calc(51 * var(--exhibition-unit));font-weight:400;line-height:1.08;
+  margin-left:calc((100% - var(--exhibition-width)) / 2 + 55 * var(--exhibition-unit));
+  scroll-margin-top:var(--directory-label-top);
 }
 .home-directory h2:focus {outline:none;}
 .home-collages {
   position:relative;
   --collage-height:calc(412.31 * var(--u));
-  margin-top:max(calc(32 * var(--u)), calc((100cqh - var(--collage-height)) / 2 - 71.06 * var(--u)));
+  margin-top:max(calc(32 * var(--u)), calc((100cqh - var(--collage-height)) / 2 - var(--directory-label-top) - 55.08 * var(--exhibition-unit)));
   height:var(--collage-height);
 }
 .home-collage {
@@ -130,8 +134,8 @@
   .home-down img {width:35px;}
   .home-sections {min-height:calc(100cqh + 132px);padding-bottom:40px;}
   .home-transition {height:130px;}
-  .home-directory {padding:148px 16px 0;}
-  .home-directory h2 {font-size:32px;margin:0 0 32px;scroll-margin-top:16px;}
+  .home-directory {padding:148px 14px 0;}
+  .home-directory h2 {margin:0 0 32px;scroll-margin-top:20px;}
   .home-collages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px;height:auto;margin:0;}
   .home-collage {position:relative;inset:auto;width:100%;}
 }
