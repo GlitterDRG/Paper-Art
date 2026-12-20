@@ -1,5 +1,6 @@
 import layerMarkup from './tech/layers.html?raw';
 import designStates from './tech/states.json';
+import { mountInkRing } from './tech/inkRing';
 import './tech/tech.css';
 
 type Fragment = 'heading' | 'scene' | 'leader' | 'detail' | 'foot' | 'navigation';
@@ -32,6 +33,10 @@ export function renderTechView(container: HTMLElement): () => void {
       <div class="tech-heading"></div>
       <div class="tech-scene">
         <div class="tech-scene-layers"></div>
+        <div class="tech-ink-ring" aria-hidden="true">
+          <canvas class="tech-ink-guide"></canvas>
+          <canvas class="tech-ink-stroke"></canvas>
+        </div>
         <button type="button" class="tech-bellows" hidden
           aria-label="Удерживайте, чтобы подложить дрова"
           aria-describedby="tech-fire-tip"><span id="tech-fire-tip">Удерживайте, чтобы подложить дрова</span></button>
@@ -46,6 +51,8 @@ export function renderTechView(container: HTMLElement): () => void {
   `;
   const board = container.querySelector<HTMLElement>('.tech-board')!;
   const scene = board.querySelector<HTMLElement>('.tech-scene')!;
+  const ring = scene.querySelector<HTMLElement>('.tech-ink-ring')!;
+  const paintInk = mountInkRing(ring, reduceMotion);
   const slots = {
     heading: board.querySelector<HTMLElement>('.tech-heading')!,
     scene: board.querySelector<HTMLElement>('.tech-scene-layers')!,
@@ -96,7 +103,12 @@ export function renderTechView(container: HTMLElement): () => void {
       if (drawn.get(key) === fragment) continue;
       slots[key].replaceChildren(templates[fragment].content.cloneNode(true));
       drawn.set(key, fragment);
-      if (key === 'scene') lensImage = null;
+      if (key === 'scene') {
+        lensImage = null;
+        const art = slots.scene.querySelector<HTMLElement>('.tech-watercolor')!;
+        ring.style.setProperty('--tech-art-top', art.style.top);
+        paintInk(Number(art.dataset.inkStage), prior.step !== state.step, fire?.duration);
+      }
       if (fade && !reduceMotion.matches && key !== 'navigation') slots[key].animate(
         [{opacity:0},{opacity:1}], {duration:200, easing:prior.step===state.step ? 'ease-out' : 'ease-in-out'},
       );
@@ -142,7 +154,8 @@ export function renderTechView(container: HTMLElement): () => void {
       if (!held || signal.aborted) return;
       const phase = heating[start++];
       if (phase.frame === '80:9262') {
-        // The final heating frame reveals its explanation only after the hold completes.
+        // Finish the painted ring as the fire grows, then reveal the explanation.
+        paintInk(3, false, phase.duration);
         holdTimer = window.setTimeout(() => {
           endHold(false);
           show(phase.frame, true);

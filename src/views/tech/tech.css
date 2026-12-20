@@ -20,6 +20,17 @@
   container-type:inline-size;
 }
 .tech-scene-layers {position:absolute;inset:0;}
+.tech-ink-ring {
+  position:absolute;left:12.698413cqw;top:calc(var(--tech-art-top,10.714286cqw) - 10.714286cqw);
+  width:86.507937cqw;aspect-ratio:1;pointer-events:none;
+}
+.tech-ink-ring canvas {position:absolute;inset:0;display:block;width:100%;height:100%;}
+.tech-ink-guide {opacity:.44;}
+.tech-ink-stroke {
+  mask-image:conic-gradient(from 310deg,black 0deg max(0deg,calc(var(--tech-ink-angle) - 5deg)),transparent var(--tech-ink-angle));
+  transition:--tech-ink-angle 0ms cubic-bezier(.37,.04,.28,1);
+}
+@property --tech-ink-angle {syntax:'<angle>';inherits:false;initial-value:0deg;}
 .tech-loupe-live {
   position:absolute;inset:0;border-radius:50%;border:2px solid #fff7e0;
   background-repeat:no-repeat;pointer-events:none;
