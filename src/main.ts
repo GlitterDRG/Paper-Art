@@ -72,14 +72,12 @@ function bootFigmaMuseum(): void {
       btn.classList.toggle('is-active', btn.dataset.route === route);
     });
 
-    const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
-    if (route !== 'home' && route !== 'map' && route !== 'raw' && route !== 'tech' && route !== 'exhibits' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
-
     app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
     app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
     app!.querySelector('.figma-shell')!.classList.toggle('is-raw', route === 'raw');
     app!.querySelector('.figma-shell')!.classList.toggle('is-tech', route === 'tech');
     app!.querySelector('.figma-shell')!.classList.toggle('is-exhibits', route === 'exhibits');
+    app!.querySelector('.figma-shell')!.classList.toggle('is-keepsake', route === 'keepsake');
     if (route !== 'exhibits') app!.querySelector('.figma-shell')!.classList.remove('is-exhibit-stand');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
@@ -128,6 +126,12 @@ function bootFigmaMuseum(): void {
   });
 
   window.addEventListener('keydown', (event) => {
+    if (getInitialRoute() === 'keepsake' && event.key === 'ArrowLeft' && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !(event.target as HTMLElement).closest('input, textarea, [contenteditable]')) {
+      event.preventDefault();
+      navigate('exhibits');
+      return;
+    }
     if (window.location.hash === '#exhibits' && !event.altKey && !event.ctrlKey && !event.metaKey && ['ArrowLeft','ArrowRight'].includes(event.key)) {
       event.preventDefault();
       navigate(event.key === 'ArrowLeft' ? 'tech' : 'keepsake');
