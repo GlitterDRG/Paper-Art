@@ -87,7 +87,12 @@
   margin-left:calc(55 * var(--u)); scroll-margin-top:calc(20 * var(--u));
 }
 .home-directory h2:focus {outline:none;}
-.home-collages { position:relative; margin-top:calc(70.94 * var(--u)); height:calc(412.31 * var(--u)); }
+.home-collages {
+  position:relative;
+  --collage-height:calc(412.31 * var(--u));
+  margin-top:max(calc(32 * var(--u)), calc((100cqh - var(--collage-height)) / 2 - 71.06 * var(--u)));
+  height:var(--collage-height);
+}
 .home-collage {
   position:absolute; width:calc(401 * var(--u)); aspect-ratio:565/247;
   top:calc(var(--y, 0) * var(--u)); left:calc(var(--x) * var(--u));

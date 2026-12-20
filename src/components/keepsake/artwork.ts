@@ -2,20 +2,20 @@ export const papers = {
   bamboo: {
     label: 'Бамбук · 竹纸',
     tint: '#f3ebd8',
-    opacity: 0.36,
-    description: 'бамбуковая бумага ручного отлива',
+    opacity: 0.82,
+    description: 'Бамбуковая бумага ручного отлива',
   },
   hemp: {
     label: 'Конопля · 麻纸',
     tint: '#ebe0c8',
-    opacity: 0.52,
-    description: 'конопляная бумага ручного отлива',
+    opacity: 0.94,
+    description: 'Конопляная бумага ручного отлива',
   },
   mulberry: {
     label: 'Бруссонетия · 楮纸',
     tint: '#f8f3e8',
-    opacity: 0.22,
-    description: 'бумага из коры бруссонетии',
+    opacity: 0.68,
+    description: 'Бумага из коры бруссонетии',
   },
 };
 
@@ -69,22 +69,18 @@ export function createArtwork(canvas: HTMLCanvasElement, beginWriting: () => voi
   }
 
   const ready=Promise.all([
-    loadImage('./assets/figma/paper-bg.png'),
+    loadImage('./assets/keepsake/paper-grain.webp'),
     loadImage('./assets/keepsake/stamp.svg'),
-    Promise.all(paperKeys.map(key=>loadImage('./assets/keepsake/'+key+'-lines.svg'))),
     document.fonts.load('12px "Exhibition PT Serif"'),
-  ]).then(([texture,seal,lines])=>{
+  ]).then(([texture,seal])=>{
     stamp=seal;
     const zoom=Math.max(w/texture.naturalWidth,h/texture.naturalHeight);
     const width=texture.naturalWidth*zoom,height=texture.naturalHeight*zoom;
-    paperKeys.forEach((key,i)=>{
+    paperKeys.forEach(key=>{
       const surface=base(key).getContext('2d')!;
       surface.globalCompositeOperation='multiply';
       surface.globalAlpha=papers[key].opacity;
       surface.drawImage(texture,(w-width)/2,(h-height)/2,width,height);
-      surface.globalCompositeOperation='source-over';
-      surface.globalAlpha=1;
-      surface.drawImage(lines[i],0,0,w,h);
     });
     redraw();
   });

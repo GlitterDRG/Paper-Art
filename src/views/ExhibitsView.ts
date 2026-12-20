@@ -35,14 +35,10 @@ export function renderExhibitsView(container: HTMLElement, code = '', returnFrom
   const surface = stand.querySelector<HTMLElement>('.ex-surface')!;
   const photo = stand.querySelector<HTMLImageElement>('.ex-plate img')!;
   const glow = stand.querySelector<HTMLElement>('.ex-glow')!;
-  const dock = stand.querySelector<HTMLElement>('.ex-lens-dock')!;
+  const lens = stand.querySelector<HTMLElement>('.ex-lens-sample')!;
   const spots = stand.querySelector<HTMLElement>('.ex-hotspots')!;
   const panel = stand.querySelector<HTMLElement>('.ex-detail-panel')!;
   const back = stand.querySelector<HTMLAnchorElement>('.ex-back')!;
-  const lens = document.createElement('div');
-  lens.className = 'ex-lens-follow';
-  lens.setAttribute('aria-hidden','true');
-  stand.append(lens);
   let active = 0;
   let inspecting = false;
   let point = { x: 0.5, y: 0.5 };
@@ -84,19 +80,10 @@ export function renderExhibitsView(container: HTMLElement, code = '', returnFrom
     const clientX = r.left+point.x*r.width, clientY = r.top+point.y*r.height;
     const imageX = (clientX-image.left+(width-image.width)/2)*zoom;
     const imageY = (clientY-image.top+(height-image.height)/2)*zoom;
-    const size = lens.clientWidth;
     lens.style.backgroundImage = 'url("'+photo.currentSrc+'")';
     lens.style.backgroundSize = width*zoom+'px '+height*zoom+'px';
-    lens.style.backgroundPosition = clamp(size/2-imageX,size-width*zoom,0)+'px '+clamp(size/2-imageY,size-height*zoom,0)+'px';
-
-    const stage = stand.getBoundingClientRect();
-    const viewportRight = Math.min(document.documentElement.clientWidth,stage.right);
-    const rightOfPoint = clientX + 18;
-    const lensX = rightOfPoint+size+10 <= viewportRight ? rightOfPoint : clientX-size-18;
-    const viewportTop = Math.max(4,stage.top);
-    const viewportBottom = Math.min(window.innerHeight-5,stage.bottom);
-    lens.style.left = clamp(lensX,Math.max(5,stage.left),viewportRight-size-5)-stage.left+'px';
-    lens.style.top = clamp(clientY-size*0.7,viewportTop,Math.max(viewportTop,viewportBottom-size))-stage.top+'px';
+    lens.style.backgroundPosition = clamp(lens.clientWidth/2-imageX,lens.clientWidth-width*zoom,0)+'px '
+      +clamp(lens.clientHeight/2-imageY,lens.clientHeight-height*zoom,0)+'px';
   }
 
   function inspectPointer(event: PointerEvent) {
@@ -133,11 +120,11 @@ export function renderExhibitsView(container: HTMLElement, code = '', returnFrom
     resetInspection();
     setDetail(detail===active ? 0 : detail,event.detail===0);
   });
-  // A touch drag on the exhibit can suppress the next native click. Activate
-  // a short tap directly and ignore the browser's duplicate synthesized click.
+  // A touch drag on the exhibit can suppress the next native hotspot click.
+  // Activate a short tap directly and ignore the duplicate synthesized click.
   let tap: { target: HTMLElement; x: number; y: number } | null = null;
   stand.addEventListener('pointerdown', event => {
-    const target = (event.target as Element).closest<HTMLElement>('[data-spot], .ex-back');
+    const target = (event.target as Element).closest<HTMLElement>('[data-spot]');
     if (event.pointerType==='touch' && event.isPrimary && target) tap={target,x:event.clientX,y:event.clientY};
   });
   stand.addEventListener('pointercancel', () => { tap=null; });
@@ -149,7 +136,7 @@ export function renderExhibitsView(container: HTMLElement, code = '', returnFrom
   });
   stand.addEventListener('click', event => {
     if (event instanceof PointerEvent && event.pointerType==='touch' &&
-      (event.target as Element).closest('[data-spot], .ex-back')) {
+      (event.target as Element).closest('[data-spot]')) {
       event.stopImmediatePropagation();
       event.preventDefault();
     }
@@ -160,7 +147,6 @@ export function renderExhibitsView(container: HTMLElement, code = '', returnFrom
     else if (inspecting) resetInspection();
     else back.click();
   });
-  if (!dock.querySelector('img')) dock.hidden = true;
   setDetail(0);
   if (!reduceMotion.matches) stand.animate([{opacity:0},{opacity:1}],{duration,easing:'ease-in-out'});
 }

@@ -20,7 +20,23 @@
   display:block;width:30.307942%;aspect-ratio:374 / 240;
   container-type:inline-size;cursor:pointer;color:inherit;
 }
-.ex-frame {container-type:inline-size;}
+.ex-frame {
+  container-type:inline-size;isolation:isolate;
+  background-color:transparent!important;border-color:transparent!important;
+}
+.ex-frame::before {
+  content:'';position:absolute;inset:-1px;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(142deg,#514331,#443624 72%,#4b3e2c),
+    url('/assets/keepsake/paper-grain.webp') center / cover;
+  background-blend-mode:multiply;
+  clip-path:polygon(.3% .7%, 5% 0, 11% .6%, 19% .2%, 29% .8%, 36% .1%, 47% .6%,
+    59% .2%, 65% 0, 73% .7%, 83% .4%, 91% .1%, 99.8% .6%,
+    99.5% 14%, 100% 23%, 99.6% 34%, 100% 46%, 99.6% 58%, 99.8% 73%, 99.5% 86%, 100% 99.5%,
+    94% 99.4%, 87% 100%, 80% 99.5%, 71% 99.8%, 62% 99.3%, 53% 99.9%, 45% 99.7%,
+    37% 100%, 30% 99.4%, 24% 99.7%, 16% 99.3%, 8% 100%, 0 99.4%,
+    .3% 87%, 0 77%, .4% 66%, .2% 55%, .6% 44%, .1% 30%, .5% 18%);
+}
 .ex-surface {isolation:isolate;cursor:zoom-in;}
 .ex-transmission,.ex-hotspots {position:absolute;inset:0;pointer-events:none;}
 .ex-transmission {
@@ -29,9 +45,8 @@
 .ex-surface.is-lit .ex-transmission {opacity:1;}
 .ex-glow {
   position:absolute;transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgb(255 224 143 / var(--glow-center)),rgb(242 189 92 / var(--glow-edge)) 50%,transparent 90%);
+  background:radial-gradient(circle closest-side, #ffe4ac5c, #f9d79c30 42%, #f3ca8911 72%, transparent 100%);
 }
-.ex-glow i {position:absolute;display:block;transform-origin:top left;}
 .ex-stand button,.ex-back {cursor:pointer;}
 .ex-hotspot {padding:0;pointer-events:auto;touch-action:manipulation;font:inherit;}
 .ex-card:focus-visible,.ex-stand :is(button,a,[tabindex]):focus-visible {
@@ -39,17 +54,13 @@
 }
 .ex-back {text-decoration:none;touch-action:manipulation;}
 .ex-hotspot:hover {box-shadow:0 0 0 3px #c4ab78a0;}
-.ex-lens-dock {pointer-events:none;transition:opacity .14s ease-out;}
-.is-inspecting .ex-lens-dock {opacity:0;}
-.ex-lens-follow {
-  position:absolute;z-index:4;opacity:0;pointer-events:none;
-  width:max(74px,8.928571cqw);aspect-ratio:1;
-  border:2px solid #f7e0ade6;border-radius:50%;
+.ex-lens-dock {pointer-events:none;}
+.ex-lens-sample {
+  position:absolute;inset:0;opacity:0;
   background-color:#382e21;background-repeat:no-repeat;
-  background-origin:padding-box;
-  box-shadow:0 6px 18px #1f1b163e;
+  transition:opacity .14s ease-out;
 }
-.is-inspecting .ex-lens-follow {opacity:1;}
+.is-inspecting .ex-lens-sample {opacity:1;}
 .ex-detail-panel:empty {display:none;}
 @media (max-width:800px) {
   .figma-shell.is-exhibits {display:flex;}
@@ -68,18 +79,23 @@
   .ex-stand-heading div {font-size:14px!important;}
   .ex-frame {
     position:relative!important;inset:auto!important;width:min(100%,470px)!important;height:auto!important;
-    aspect-ratio:var(--frame-ratio);margin:20px auto 0;
+    aspect-ratio:var(--frame-ratio);margin:10px auto 0;order:1;
   }
   .ex-surface {touch-action:none;}
   .ex-hotspot {min-width:24px;min-height:24px;}
   .ex-hotspot p {font-size:13px!important;width:100%!important;height:100%!important;}
-  .ex-lens-dock {display:none!important;}
+  .ex-lens-dock {
+    position:relative!important;inset:auto!important;align-self:flex-start;
+    margin:12px 0 0 max(0px,calc((100% - 470px) / 2));
+  }
+  .ex-lens-well {width:clamp(64px,12cqw,88px)!important;height:auto!important;aspect-ratio:1;border-radius:50%!important;}
+  .ex-lens-well > :first-child {inset:0!important;width:100%!important;height:100%!important;}
   .ex-callout {display:none!important;}
-  .ex-detail-panel {order:1;margin:16px auto 0;width:min(100%,470px);}
+  .ex-detail-panel {order:2;margin:16px auto 0;width:min(100%,470px);}
   .ex-detail-card {position:static!important;width:auto!important;padding:13px!important;gap:7px!important;}
   .ex-detail-card>* {width:auto!important;white-space:normal!important;}
   .ex-detail-card p {font-size:14px!important;}
-  .ex-light-note {position:static!important;width:auto!important;text-align:left!important;white-space:normal!important;font-size:13px!important;order:2;margin-top:16px;}
+  .ex-light-note {position:static!important;width:auto!important;text-align:left!important;white-space:normal!important;font-size:13px!important;order:3;margin-top:16px;}
 }
 @media (max-width:480px) {.ex-wall {grid-template-columns:1fr;gap:17px;}}
-@media (prefers-reduced-motion:reduce) {.ex-transmission,.ex-lens-dock {transition:none;}}
+@media (prefers-reduced-motion:reduce) {.ex-transmission,.ex-lens-sample {transition:none;}}

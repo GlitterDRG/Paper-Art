@@ -14,21 +14,27 @@ export function mountTodaySection(container: HTMLElement): void {
           <p>На память о выставке «Искусство изготовления бумаги»</p>
         </header>
         <section class="keepsake-workbench" aria-label="Памятный лист выставки">
-          <div class="keepsake-topline">
+          <div class="keepsake-mount">
+            <div class="keepsake-paper">
+              <canvas id="keepsakeCanvas" width="1824" height="556" aria-label="Лист для свободного рисования"></canvas>
+              <span id="canvasPlaceholder">Проведите кистью по листу…</span>
+            </div>
+            <img class="keepsake-pin" src="./assets/raw/6799e5bb5dfaab0e.svg" alt="" />
+          </div>
+          <div class="keepsake-caption">
             <div class="keepsake-instructions">
               <h2>Оставьте след на бумаге</h2>
-              <p>Напишите кистью или добавьте подпись, поставьте музейную печать и сохраните лист</p>
+              <p id="paperMetaLabel" role="status"></p>
             </div>
-            <div class="keepsake-swatches" role="group" aria-label="Выбор сорта бумаги">
-              ${Object.entries(papers).map(([key,paper])=>`
-                <button type="button" data-paper="${key}" aria-pressed="${key==='bamboo'}">
-                  <img src="./assets/keepsake/${key}-dot.svg" alt="" />${paper.label}
-                </button>`).join('')}
+            <div class="keepsake-caption-controls">
+              <div class="keepsake-swatches" role="group" aria-label="Выбор сорта бумаги">
+                ${Object.entries(papers).map(([key,paper])=>`
+                  <button type="button" data-paper="${key}" aria-pressed="${key==='bamboo'}">
+                    <img src="./assets/keepsake/${key}-dot.svg" alt="" />${paper.label}
+                  </button>`).join('')}
+              </div>
+              <p id="sealStatus" role="status">Печать не поставлена</p>
             </div>
-          </div>
-          <div class="keepsake-paper">
-            <canvas id="keepsakeCanvas" width="1824" height="556" aria-label="Лист для свободного рисования"></canvas>
-            <span id="canvasPlaceholder">Проведите кистью по листу…</span>
           </div>
           <div class="keepsake-actions">
             <input id="inscriptionInput" type="text" maxlength="48" autocomplete="off"
@@ -39,10 +45,6 @@ export function mountTodaySection(container: HTMLElement): void {
               <button type="button" id="clearBtn">Очистить</button>
               <button type="button" id="saveBtn">Сохранить PNG</button>
             </div>
-          </div>
-          <div class="keepsake-status">
-            <span id="paperMetaLabel" role="status"></span>
-            <span id="sealStatus" role="status">Печать не поставлена</span>
           </div>
         </section>
         <button type="button" class="keepsake-more" id="colophonToggle" aria-label="${sourceLabel}"
@@ -83,7 +85,7 @@ export function mountTodaySection(container: HTMLElement): void {
   });
 
   function updatePaper() {
-    paperMeta.textContent='Сорт: '+papers[paper].description+' ('+papers[paper].tint.toUpperCase()+') · фактура общедоступного архивного листа';
+    paperMeta.textContent=papers[paper].description;
     for (const choice of swatches) choice.setAttribute('aria-pressed',String(choice.dataset.paper===paper));
   }
   updatePaper();
