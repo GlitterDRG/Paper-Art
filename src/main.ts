@@ -2,7 +2,6 @@ import './style.css';
 import { renderHomeView, type RouteId } from './views/HomeView';
 import { renderMapView } from './views/MapView';
 import { renderRawView } from './views/RawView';
-import { renderTechView } from './views/TechView';
 import { renderExhibitsView } from './views/ExhibitsView';
 import { mountTodaySection } from './components/TodaySection';
 
@@ -57,7 +56,13 @@ function bootFigmaMuseum(): void {
 
   const main = app.querySelector<HTMLElement>('#figmaMain')!;
 
+  let disposeTech: (() => void) | undefined;
+  let routeVersion = 0;
+
   function navigate(route: RouteId, updateHash = true): void {
+    const version = ++routeVersion;
+    disposeTech?.();
+    disposeTech = undefined;
     if (updateHash && window.location.hash !== `#${route}`) {
       window.history.pushState(null, '', `#${route}`);
     }
@@ -67,11 +72,12 @@ function bootFigmaMuseum(): void {
     });
 
     const fonts = document.querySelector<HTMLLinkElement>('#section-fonts');
-    if (route !== 'home' && route !== 'map' && route !== 'raw' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
+    if (route !== 'home' && route !== 'map' && route !== 'raw' && route !== 'tech' && fonts && !fonts.hasAttribute('href')) fonts.href = fonts.dataset.href!;
 
     app!.querySelector('.figma-shell')!.classList.toggle('is-home', route === 'home');
     app!.querySelector('.figma-shell')!.classList.toggle('is-map', route === 'map');
     app!.querySelector('.figma-shell')!.classList.toggle('is-raw', route === 'raw');
+    app!.querySelector('.figma-shell')!.classList.toggle('is-tech', route === 'tech');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 
     switch (route) {
@@ -85,7 +91,17 @@ function bootFigmaMuseum(): void {
         renderRawView(main);
         break;
       case 'tech':
-        renderTechView(main);
+        main.replaceChildren();
+        void import('./views/TechView').then(({ renderTechView }) => {
+          if (version === routeVersion) disposeTech = renderTechView(main);
+        }).catch(error => {
+          if (version !== routeVersion) return;
+          console.error(error);
+          const retry = document.createElement('button');
+          retry.textContent = 'Повторить загрузку';
+          retry.onclick = () => navigate('tech', false);
+          main.replaceChildren(retry);
+        });
         break;
       case 'exhibits':
         renderExhibitsView(main);

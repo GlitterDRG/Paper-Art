@@ -1,212 +1,255 @@
-import { TECH_STEPS, type TechStep, type TechSubStep } from '../data/figmaData';
+import layerMarkup from './tech/layers.html?raw';
+import designStates from './tech/states.json';
+import './tech/tech.css';
 
-export function renderTechView(container: HTMLElement): void {
-  let stepIndex = 0;
-  let activeSub: TechSubStep | null = null;
-  let fireLevel = 0; // 0..3 for Step 2
-  let fireOpen = false;
-  let fireTimer: number | null = null;
+type Fragment = 'heading' | 'scene' | 'leader' | 'detail' | 'foot' | 'navigation';
+type State = Record<Fragment, number> & {
+  step: number;
+  title: string;
+  close?: string;
+  audio: boolean;
+  next?: string;
+  reopen?: boolean;
+};
 
-  function render(): void {
-    const step: TechStep = TECH_STEPS[stepIndex];
+const states: Record<string, State> = designStates;
+const baseSteps = ['65:275', '80:8704', '98:361', '103:393', '104:421', '105:453'];
+const heating = [
+  { frame: '80:8890', duration: 1650, easing: 'ease-out' },
+  { frame: '86:618', duration: 1650, easing: 'linear' },
+  { frame: '80:9262', duration: 1700, easing: 'ease-out' },
+];
+const source = document.createElement('template');
+source.innerHTML = layerMarkup;
+const templates = [...source.content.querySelectorAll<HTMLTemplateElement>('template')];
 
-    container.innerHTML = `
-      <div class="figma-screen figma-tech-screen">
-        <div class="figma-tech-top">
-          <div class="figma-screen-head">
-            <h1 class="figma-h1">${step.heading}</h1>
-            <p class="figma-subtitle">${step.subtitle}</p>
-          </div>
-
-          <div class="tech-step-nav" aria-label="Шаги технологии">
-            <button type="button" class="tech-arrow-btn" id="techPrev" ${stepIndex === 0 ? 'disabled' : ''} aria-label="Предыдущий шаг">←</button>
-            <div class="tech-step-pills">
-              ${TECH_STEPS.map(
-                (s, idx) => `
-                  <button type="button" class="tech-step-pill ${idx === stepIndex ? 'is-active' : ''}" data-step-idx="${idx}">
-                    0${s.stepNum}
-                  </button>
-                `
-              ).join('')}
-            </div>
-            <button type="button" class="tech-arrow-btn" id="techNext" ${stepIndex === TECH_STEPS.length - 1 ? 'disabled' : ''} aria-label="Следующий шаг">→</button>
-          </div>
-        </div>
-
-        <div class="figma-tech-stage">
-          <div class="tech-circle-wrap">
-            <img class="tech-ink-ring" src="./assets/figma/ink-ring.png" alt="" aria-hidden="true" />
-            <div class="tech-watercolor-circle ${step.isFireHold && fireLevel >= 3 ? 'is-lit' : ''}">
-              <img src="${step.watercolorSrc}" alt="${step.footerLabel}" />
-            </div>
-
-            ${
-              !step.isFireHold
-                ? step.subSteps
-                    .map(
-                      (sub) => `
-                        <button
-                          type="button"
-                          class="tech-hotspot ${activeSub?.num === sub.num ? 'is-active' : ''}"
-                          data-sub="${sub.num}"
-                          style="left:${sub.xPct}%;top:${sub.yPct}%;"
-                          aria-label="${sub.title}"
-                        >${sub.num}</button>
-                      `
-                    )
-                    .join('')
-                : `
-                  <div class="tech-fire-controls">
-                    <button type="button" class="tech-fire-btn ${fireLevel >= 3 ? 'is-lit' : ''}" id="fireHoldBtn">
-                      ${
-                        fireLevel >= 3
-                          ? 'Огонь разведён · показать пояснение'
-                          : `Удерживайте, чтобы подложить дрова (${fireLevel}/3)`
-                      }
-                    </button>
-                    <div class="tech-fire-bar"><span style="width:${(fireLevel / 3) * 100}%"></span></div>
-                  </div>
-                `
-            }
-          </div>
-
-          <aside class="figma-museum-card tech-detail-card ${activeSub || (step.isFireHold && fireOpen) ? 'is-visible' : ''}" id="techDetailCard">
-            <div class="figma-museum-card-inner" id="techCardBody"></div>
-          </aside>
-        </div>
-
-        <div class="figma-tech-footer">
-          <strong>${step.footerLabel}</strong>
-          <span>${step.sourceLine}</span>
-        </div>
+export function renderTechView(container: HTMLElement): () => void {
+  const events = new AbortController();
+  const { signal } = events;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  container.innerHTML = `
+    <section class="tech-board" aria-label="Технологии">
+      <div class="tech-heading"></div>
+      <div class="tech-scene">
+        <div class="tech-scene-layers"></div>
+        <button type="button" class="tech-bellows" hidden
+          aria-label="Удерживайте, чтобы подложить дрова"
+          aria-describedby="tech-fire-tip"><span id="tech-fire-tip">Удерживайте, чтобы подложить дрова</span></button>
       </div>
-    `;
+      <div class="tech-leader-group" aria-hidden="true"></div>
+      <aside class="tech-reading" aria-label="Материалы экспозиции" aria-live="polite"></aside>
+      <div class="tech-foot"></div>
+      <nav class="tech-navigation" aria-label="Шаги технологии"></nav>
+      <span class="tech-status" role="status"></span>
+      <audio preload="none"></audio>
+    </section>
+  `;
+  const board = container.querySelector<HTMLElement>('.tech-board')!;
+  const scene = board.querySelector<HTMLElement>('.tech-scene')!;
+  const slots = {
+    heading: board.querySelector<HTMLElement>('.tech-heading')!,
+    scene: board.querySelector<HTMLElement>('.tech-scene-layers')!,
+    leader: board.querySelector<HTMLElement>('.tech-leader-group')!,
+    detail: board.querySelector<HTMLElement>('.tech-reading')!,
+    foot: board.querySelector<HTMLElement>('.tech-foot')!,
+    navigation: board.querySelector<HTMLElement>('.tech-navigation')!,
+  };
+  const bellows = board.querySelector<HTMLButtonElement>('.tech-bellows')!;
+  const tip = board.querySelector<HTMLElement>('#tech-fire-tip')!;
+  const status = board.querySelector<HTMLElement>('.tech-status')!;
+  const audio = board.querySelector<HTMLAudioElement>('audio')!;
+  const drawn = new Map<Fragment, number>();
+  let current = baseSteps[0];
+  let timer = 0;
+  let holdTimer = 0;
+  let held = false;
+  let suppressHoldClick = false;
+  let lensImage: HTMLDivElement | null = null;
 
-    const cardBody = container.querySelector<HTMLElement>('#techCardBody')!;
+  function stopSound() {
+    audio.pause();
+    audio.currentTime = 0;
+  }
 
-    if (step.isFireHold && step.fireCard && fireOpen) {
-      cardBody.innerHTML = `
-        <div class="card-header-bar">
-          <span class="card-year-pill">ТЯНЬГУН КАЙУ · 1637</span>
-          <button type="button" class="card-close-btn" id="closeTechCard">Закрыть</button>
-        </div>
-        <div class="card-kicker">${step.fireCard.badge}</div>
-        <h3 class="card-title">${step.fireCard.title}</h3>
-        <div class="card-plate-wrap">
-          <img src="${step.fireCard.woodcutSrc}" alt="${step.fireCard.title}" />
-        </div>
-        <div class="card-sub">${step.fireCard.woodcutCaption}</div>
-        <p class="card-desc">${step.fireCard.body}</p>
-        <p class="card-note">${step.fireCard.note}</p>
-      `;
-    } else if (activeSub) {
-      cardBody.innerHTML = `
-        <div class="card-header-bar">
-          <span class="card-year-pill">ТЯНЬГУН КАЙУ · 1637</span>
-          <button type="button" class="card-close-btn" id="closeTechCard">Закрыть</button>
-        </div>
-        <div class="card-kicker">${activeSub.stageBadge}</div>
-        <h3 class="card-title">${activeSub.title}</h3>
-        <div class="card-plate-wrap">
-          <img src="${activeSub.woodcutSrc}" alt="${activeSub.title}" />
-        </div>
-        <div class="card-sub">${activeSub.woodcutCaption}</div>
-        <p class="card-desc">${activeSub.body}</p>
-        <p class="card-note">${activeSub.note}</p>
-      `;
-    } else {
-      cardBody.innerHTML = `
-        <div class="map-card-empty">
-          <div class="card-kicker">ШАГ ${step.stepNum} ИЗ 6</div>
-          <h3>${step.isFireHold ? 'Разведите огонь под чаном' : 'Изучите детали этапа'}</h3>
-          <p>${
-            step.isFireHold
-              ? 'Нажмите или удерживайте кнопку под иллюстрацией, чтобы прогреть деревянный чан и открыть пояснение из трактата «Тяньгун кайу» (1637).'
-              : 'Нажмите на точки 1, 2 или 3 вокруг акварельного медальона, чтобы увидеть ксилографию «Тяньгун кайу» (1637) и подробности ремесла.'
-          }</p>
-        </div>
-      `;
+  function play(step: number) {
+    const url = './assets/tech/step-' + step + '.webm';
+    if (audio.getAttribute('src') !== url) audio.src = url;
+    else audio.currentTime = 0;
+    void audio.play().catch(() => {});
+  }
+
+  function show(id: string, fade = false, fire?: { duration: number; easing: string }) {
+    const state = states[id];
+    if (!state) return;
+    const prior = states[current];
+    current = id;
+    window.clearTimeout(timer);
+    const previousHeat = new Map(
+      [...slots.scene.querySelectorAll<HTMLElement>('.tech-heat')].map(el => {
+        const classes = el.className;
+        const st = getComputedStyle(el);
+        return [classes,{ left:st.left,top:st.top,width:st.width,height:st.height,opacity:st.opacity }];
+      }),
+    );
+    for (const key of Object.keys(slots) as Fragment[]) {
+      const fragment = state[key];
+      if (drawn.get(key) === fragment) continue;
+      slots[key].replaceChildren(templates[fragment].content.cloneNode(true));
+      drawn.set(key, fragment);
+      if (key === 'scene') lensImage = null;
+      if (fade && !reduceMotion.matches && key !== 'navigation') slots[key].animate(
+        [{opacity:0},{opacity:1}], {duration:200, easing:prior.step===state.step ? 'ease-out' : 'ease-in-out'},
+      );
+      if (fire && key==='scene' && !reduceMotion.matches) {
+        for (const el of slots.scene.querySelectorAll<HTMLElement>('.tech-heat')) {
+          const before = previousHeat.get(el.className);
+          if (!before) continue;
+          const st = getComputedStyle(el);
+          el.animate([before,{left:st.left,top:st.top,width:st.width,height:st.height,opacity:st.opacity}],fire);
+        }
+      }
     }
+    slots.detail.hidden = !state.close;
+    bellows.hidden = state.step !== 2 || id === '80:9262';
+    bellows.dataset.reopen = String(!!state.reopen);
+    tip.textContent = state.reopen ? 'Показать пояснение' : 'Удерживайте, чтобы подложить дрова';
+    bellows.setAttribute('aria-label', tip.textContent);
 
-    container.querySelector('#closeTechCard')?.addEventListener('click', () => {
-      activeSub = null;
-      fireOpen = false;
-      render();
-    });
+    if (state.next && state.step !== 2) timer = window.setTimeout(() => show(state.next!), 120);
+  }
 
-    container.querySelector('#techPrev')?.addEventListener('click', () => {
-      if (stepIndex > 0) {
-        stepIndex--;
-        activeSub = null;
-        fireLevel = 0;
-        fireOpen = false;
-        render();
-      }
-    });
-
-    container.querySelector('#techNext')?.addEventListener('click', () => {
-      if (stepIndex < TECH_STEPS.length - 1) {
-        stepIndex++;
-        activeSub = null;
-        fireLevel = 0;
-        fireOpen = false;
-        render();
-      }
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-step-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        stepIndex = Number(btn.dataset.stepIdx || 0);
-        activeSub = null;
-        fireLevel = 0;
-        fireOpen = false;
-        render();
-      });
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const num = Number(btn.dataset.sub);
-        activeSub = step.subSteps.find((s) => s.num === num) || null;
-        render();
-      });
-    });
-
-    const fireBtn = container.querySelector<HTMLButtonElement>('#fireHoldBtn');
-    if (fireBtn) {
-      const stopHold = () => {
-        if (fireTimer !== null) {
-          window.clearInterval(fireTimer);
-          fireTimer = null;
-        }
-      };
-      fireBtn.addEventListener('pointerdown', () => {
-        if (fireLevel >= 3) {
-          fireOpen = true;
-          render();
-          return;
-        }
-        fireLevel = Math.min(3, fireLevel + 1);
-        if (fireLevel >= 3) fireOpen = true;
-        render();
-        stopHold();
-        fireTimer = window.setInterval(() => {
-          if (fireLevel < 3) {
-            fireLevel++;
-            if (fireLevel >= 3) {
-              fireOpen = true;
-              stopHold();
-            }
-            render();
-          } else {
-            stopHold();
-          }
-        }, 420);
-      });
-      fireBtn.addEventListener('pointerup', stopHold);
-      fireBtn.addEventListener('pointerleave', stopHold);
+  function endHold(reset: boolean) {
+    window.clearTimeout(holdTimer);
+    if (!held) return;
+    held = false;
+    scene.classList.remove('heating');
+    if (reset) {
+      stopSound();
+      show(baseSteps[1],false,{duration:400,easing:'ease-out'});
+      status.textContent = '';
     }
   }
 
-  render();
+  function startFire() {
+    if (held || current !== baseSteps[1]) return;
+    held = true;
+    scene.classList.add('heating');
+    play(2);
+    status.textContent = 'Нагрев печи';
+    show('90:352');
+    let start = 0;
+    function advance() {
+      if (!held || signal.aborted) return;
+      const phase = heating[start++];
+      if (phase.frame === '80:9262') {
+        // The final heating frame reveals its explanation only after the hold completes.
+        holdTimer = window.setTimeout(() => {
+          endHold(false);
+          show(phase.frame, true);
+          status.textContent = 'Огонь горит';
+        }, phase.duration);
+        return;
+      }
+      show(phase.frame, false, phase);
+      holdTimer = window.setTimeout(advance, phase.duration);
+    }
+    advance();
+  }
+
+  function change(id: string, focusFrom?: HTMLButtonElement) {
+    if (!states[id] || id===current) return;
+    const target = states[id];
+    const old = states[current];
+    endHold(false);
+    stopSound();
+    if (target.audio) play(target.step);
+    show(id, old.step !== target.step || !target.close);
+    if (focusFrom?.matches(':focus-visible')) {
+      const label = focusFrom.getAttribute('aria-label');
+      const buttons = [...board.querySelectorAll<HTMLButtonElement>('button:not([hidden])')];
+      (buttons.find(el => label && el.getAttribute('aria-label')===label)
+        ?? slots.detail.querySelector<HTMLButtonElement>('.tech-close')
+        ?? buttons.find(el=>el.getAttribute('aria-current')==='step'))?.focus({preventScroll:true});
+    }
+  }
+
+  board.addEventListener('pointerdown', () => { suppressHoldClick = false; }, {signal, capture:true});
+  board.addEventListener('click', event => {
+    if (suppressHoldClick && event.detail > 0) {
+      suppressHoldClick = false;
+      return;
+    }
+    const target = event.target as HTMLElement;
+    const button = target.closest<HTMLButtonElement>('button');
+    if (button?.dataset.next) {
+      change(button.dataset.next,button);
+      if (button.classList.contains('tech-hit') && matchMedia('(max-width: 800px)').matches) {
+        slots.detail.scrollIntoView({ block:'nearest', behavior:reduceMotion.matches ? 'instant' : 'smooth' });
+      }
+      return;
+    }
+    if (button === bellows && states[current].reopen) {
+      change('80:9262',bellows);
+    } else if (!button && !slots.detail.contains(target) && states[current].close) {
+      change(states[current].close!);
+    }
+  }, {signal});
+
+  bellows.addEventListener('pointerdown', event => {
+    if (event.button!==0 || !event.isPrimary || states[current].reopen) return;
+    event.preventDefault();
+    suppressHoldClick = true;
+    bellows.setPointerCapture(event.pointerId);
+    startFire();
+  }, {signal});
+  bellows.addEventListener('keydown', event => {
+    if (!['Enter',' '].includes(event.key) || states[current].reopen) return;
+    event.preventDefault();
+    if (!event.repeat) startFire();
+  }, {signal});
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) bellows.addEventListener(type,()=>endHold(true),{signal});
+  window.addEventListener('keyup',event=>{if (['Enter',' '].includes(event.key)) endHold(true);},{signal});
+  window.addEventListener('blur',()=>endHold(true),{signal});
+  board.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && states[current].close){event.preventDefault();change(states[current].close!);}
+  }, {signal});
+
+  function zoom(event: PointerEvent) {
+    const art = scene.querySelector<HTMLElement>('.tech-watercolor');
+    const photo = art?.querySelector('img');
+    const lens = scene.querySelector<HTMLElement>('.tech-loupe');
+    if (!art || !photo || !lens || !photo.naturalWidth) return;
+    const aperture = art.getBoundingClientRect();
+    const x = (event.clientX - aperture.left) / aperture.width;
+    const y = (event.clientY - aperture.top) / aperture.height;
+    if (Math.hypot(x-0.5,y-0.5)>0.5) {
+      if (lensImage) lensImage.hidden = true;
+      return;
+    }
+    if (!lensImage) {
+      lensImage = document.createElement('div');
+      lensImage.className='tech-loupe-live';
+      lensImage.style.backgroundImage='url("'+photo.currentSrc+'")';
+      lens.append(lensImage);
+    }
+    lensImage.hidden=false;
+    const picture = photo.getBoundingClientRect();
+    const scale = Math.max(picture.width/photo.naturalWidth, picture.height/photo.naturalHeight) * 2.5;
+    const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+    const position = (p: number,total: number,size: number) => Math.max(size-total,Math.min(0,size/2-p));
+    const px = position((event.clientX-picture.left)*2.5+(w-picture.width*2.5)/2,w,lens.clientWidth);
+    const py = position((event.clientY-picture.top)*2.5+(h-picture.height*2.5)/2,h,lens.clientHeight);
+    lensImage.style.backgroundSize=w+'px '+h+'px';
+    lensImage.style.backgroundPosition=px+'px '+py+'px';
+  }
+  scene.addEventListener('pointermove',zoom,{signal});
+  scene.addEventListener('pointerdown',zoom,{signal});
+  scene.addEventListener('pointerleave',()=>{if(lensImage)lensImage.hidden=true;},{signal});
+  show(current);
+  return () => {
+    events.abort();
+    endHold(false);
+    window.clearTimeout(timer);
+    stopSound();
+  };
 }

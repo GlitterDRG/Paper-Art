@@ -18,41 +18,41 @@
   min-height: 0;
   font-family: 'Exhibition PT Serif', Georgia, serif;
 }
-:is(.is-home, .is-map, .is-raw) .figma-paper-bg { opacity: .88; }
-:is(.is-home, .is-map, .is-raw) .figma-header {
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-paper-bg { opacity: .88; }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-header {
   position: relative;
   height: calc(81 * var(--u));
   background: rgb(245 239 228 / 78%);
   backdrop-filter: none;
 }
-:is(.is-home, .is-map, .is-raw) .figma-header-inner {
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-header-inner {
   max-width: none;
   padding: 0 calc(55 * var(--u));
   display: grid;
   grid-template-columns: calc(535 * var(--u)) 1fr;
   gap: 0;
 }
-:is(.is-home, .is-map, .is-raw) .figma-brand { width: fit-content; gap: calc(13 * var(--u)); }
-:is(.is-home, .is-map, .is-raw) .figma-brand-icon { width: calc(34 * var(--u)); height: calc(33 * var(--u)); }
-:is(.is-home, .is-map, .is-raw) .figma-brand-text { gap: calc(2 * var(--u)); }
-:is(.is-home, .is-map, .is-raw) .figma-brand-title { font-size: calc(19 * var(--u)); letter-spacing: normal; }
-:is(.is-home, .is-map, .is-raw) .figma-brand-sub { font-size: calc(11 * var(--u)); }
-:is(.is-home, .is-map, .is-raw) .figma-nav {
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand { width: fit-content; gap: calc(13 * var(--u)); }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-icon { width: calc(34 * var(--u)); height: calc(33 * var(--u)); }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-text { gap: calc(2 * var(--u)); }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-title { font-size: calc(19 * var(--u)); letter-spacing: normal; }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-sub { font-size: calc(11 * var(--u)); }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav {
   display: grid;
   grid-template-columns: calc(112 * var(--u)) calc(84 * var(--u)) calc(88 * var(--u))
                          calc(128 * var(--u)) calc(126 * var(--u)) 1fr;
   gap: 0;
 }
-:is(.is-home, .is-map, .is-raw) .figma-nav-btn {
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav-btn {
   justify-self: start;
   font-size: calc(15 * var(--u));
   line-height: normal;
   padding: calc(7 * var(--u)) 0;
 }
-:is(.is-home, .is-map, .is-raw) .figma-nav-btn.is-active::after {
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav-btn.is-active::after {
   width: calc(72 * var(--u)); height: calc(1.5 * var(--u)); bottom: calc(4 * var(--u));
 }
-:is(.is-home, .is-map, .is-raw) .figma-main { min-height: 0; }
+:is(.is-home, .is-map, .is-raw, .is-tech) .figma-main { min-height: 0; }
 .museum-home { height: 100%; overflow: auto; scrollbar-width: none; container-type: size; }
 .home-cover { position: relative; isolation: isolate; height: 100%; overflow: hidden; text-align: center; color: #fffdf4; }
 .home-cover-art, .home-cover::after {
@@ -110,15 +110,15 @@
 .home-collage:focus-visible .collage-normal {opacity:0;}
 .is-home :is(button,a):focus-visible {outline:2px solid #9c6631;outline-offset:3px;}
 @media (max-width: 800px) {
-  :is(.is-home, .is-map, .is-raw) .figma-header { height:auto; padding:10px 0 8px; }
-  :is(.is-home, .is-map, .is-raw) .figma-header-inner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:0 16px; }
-  :is(.is-home, .is-map, .is-raw) .figma-brand {gap:9px;}
-  :is(.is-home, .is-map, .is-raw) .figma-brand-icon {width:30px;height:29px;}
-  :is(.is-home, .is-map, .is-raw) .figma-brand-title {font-size:16px;}
-  :is(.is-home, .is-map, .is-raw) .figma-brand-sub {font-size:10px;}
-  :is(.is-home, .is-map, .is-raw) .figma-nav {display:flex; flex-wrap:wrap; gap:0 16px;}
-  :is(.is-home, .is-map, .is-raw) .figma-nav-btn {padding:5px 0;font-size:14px;}
-  :is(.is-home, .is-map, .is-raw) .figma-nav-btn.is-active::after {width:100%;height:1px;bottom:1px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-header { height:auto; padding:10px 0 8px; }
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-header-inner { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:0 16px; }
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand {gap:9px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-icon {width:30px;height:29px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-title {font-size:16px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-brand-sub {font-size:10px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav {display:flex; flex-wrap:wrap; gap:0 16px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav-btn {padding:5px 0;font-size:14px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-nav-btn.is-active::after {width:100%;height:1px;bottom:1px;}
   .home-cover h1 {top:24%;inset-inline:12px;font-size:clamp(32px,7.3vw,54px);}
   .home-subtitle {inset-inline:7%;font-size:clamp(16px,3.4vw,21px);line-height:1.28;}
   .home-down {width:64px;height:52px;padding-top:12px;}
@@ -134,7 +134,7 @@
   .home-collages {grid-template-columns:1fr;gap:22px;}
 }
 @media (max-height:520px) and (max-width:800px) {
-  :is(.is-home, .is-map, .is-raw) .figma-header-inner {flex-direction:row;align-items:center;gap:12px;}
+  :is(.is-home, .is-map, .is-raw, .is-tech) .figma-header-inner {flex-direction:row;align-items:center;gap:12px;}
   .home-cover h1 {top:10%;font-size:min(7vw,14cqh);}
   .home-subtitle {top:55%;font-size:15px;}
 }

@@ -464,106 +464,6 @@ button {
   color: var(--ink-secondary);
 }
 
-/* ============================================================
-   03 · TECHNOLOGIES (6 WATERCOLOR STEPS + INK RING)
-   ============================================================ */
-.figma-tech-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.tech-step-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-}
-
-.tech-step-pills {
-  display: flex;
-  gap: 6px;
-}
-
-.tech-step-pill,
-.tech-arrow-btn {
-  height: 34px;
-  min-width: 36px;
-  padding: 0 10px;
-  border-radius: 4px;
-  border: 1px solid var(--card-border);
-  background: rgba(250, 246, 236, 0.9);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tech-step-pill.is-active {
-  background: var(--ink-primary);
-  border-color: var(--ink-primary);
-  color: #FAF6EC;
-}
-
-.tech-arrow-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.figma-tech-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 24px;
-  align-items: center;
-  min-height: 440px;
-}
-
-.tech-circle-wrap {
-  position: relative;
-  width: 436px;
-  height: 436px;
-  max-width: 100%;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tech-ink-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  z-index: 2;
-}
-
-.tech-watercolor-circle {
-  position: relative;
-  z-index: 1;
-  width: 326px;
-  height: 326px;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 12px 28px rgba(42, 32, 20, 0.14);
-  transition: box-shadow 0.35s ease, transform 0.35s ease;
-}
-
-.tech-watercolor-circle.is-lit {
-  box-shadow: 0 0 38px rgba(196, 86, 36, 0.45), 0 12px 28px rgba(42, 32, 20, 0.18);
-  transform: scale(1.03);
-}
-
-.tech-watercolor-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .tech-hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -586,72 +486,6 @@ button {
   background: var(--accent-ochre);
   color: #FFFDF8;
   transform: translate(-50%, -50%) scale(1.15);
-}
-
-.tech-fire-controls {
-  position: absolute;
-  bottom: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 290px;
-}
-
-.tech-fire-btn {
-  width: 100%;
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: #FAF6EC;
-  border: 1.5px solid var(--accent-ochre);
-  color: var(--ink-primary);
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: var(--card-shadow);
-}
-
-.tech-fire-btn.is-lit {
-  background: var(--seal-red);
-  border-color: var(--seal-red);
-  color: #FFFDF8;
-}
-
-.tech-fire-bar {
-  width: 180px;
-  height: 6px;
-  background: rgba(58, 46, 33, 0.14);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.tech-fire-bar span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #C87B32, #9E3329);
-  transition: width 0.25s ease;
-}
-
-.figma-tech-footer {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(58, 46, 33, 0.15);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.figma-tech-footer strong {
-  font-size: 15px;
-  color: var(--ink-primary);
-}
-
-.figma-tech-footer span {
-  font-size: 11.5px;
-  color: var(--ink-muted);
 }
 
 /* ============================================================
@@ -1252,7 +1086,6 @@ button {
     gap: 18px;
   }
   .figma-map-body,
-  .figma-tech-stage,
   .stand-layout {
     grid-template-columns: 1fr;
   }
@@ -1286,12 +1119,5 @@ button {
   .timeline-line {
     display: none;
   }
-  .tech-circle-wrap {
-    width: 310px;
-    height: 310px;
-  }
-  .tech-watercolor-circle {
-    width: 230px;
-    height: 230px;
-  }
+
 }
